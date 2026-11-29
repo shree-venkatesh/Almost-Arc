@@ -53,12 +53,16 @@
     return { host: m ? m[1] : text, rest: m ? m[2] : "", full: spec };
   }
 
-  // The toolbar's own icons (Zen's), so the peek's buttons look the same
+  // The toolbar's own icons (Zen's), so the peek's buttons look the same. Zen's copy-link
+  // button is an <hbox> with an <image class="urlbar-icon"> (ZenSiteDataPanel.sys.mjs),
+  // not a toolbarbutton: 1.3.2-beta.2 looked for .toolbarbutton-icon there, found none
+  // and fell back to Firefox's link icon (owner, 2026-11-29)
   function iconOf(selector, fallback) {
     try {
       const el = document.querySelector(selector);
       const img = el && getComputedStyle(el).listStyleImage;
-      if (img && img !== "none") return img;
+      // (not our "copied" checkmark, if the toolbar's copy button happens to show it)
+      if (img && img !== "none" && !img.includes("check.svg")) return img;
     } catch (e) {}
     return `url("${fallback}")`;
   }
@@ -96,7 +100,7 @@
       button("forward", "Forward", iconOf("#forward-button .toolbarbutton-icon", "chrome://browser/skin/forward.svg"), () => run("Browser:Forward")),
       button("reload", "Reload", iconOf("#reload-button .toolbarbutton-icon", "chrome://global/skin/icons/reload.svg"), () => run("Browser:Reload")),
     );
-    const copy = button("copy", "Copy link", iconOf("#zen-copy-url-button .toolbarbutton-icon", "chrome://global/skin/icons/link.svg"), () => {
+    const copy = button("copy", "Copy link", iconOf("#zen-copy-url-button image", "chrome://browser/skin/zen-icons/link.svg"), () => {
       run("cmd_zenCopyCurrentURL");
       copy.setAttribute("arc-copied", "true");
       clearTimeout(copy._arcTimer);

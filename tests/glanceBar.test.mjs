@@ -191,6 +191,13 @@ describe("arcGlanceBar: peeks like Arc", () => {
     assert.deepEqual(z.commands, ["Browser:Back", "Browser:Forward", "Browser:Reload", "Browser:OpenLocation"]);
   });
 
+  test("copy link uses Zen's link icon, not Firefox's", () => {
+    const z = startZen();
+    const g = z.openGlance("https://a.example/");
+    const icon = barOf(g).querySelector(".arc-glance-copy").children[0];
+    assert.equal(icon.style.getPropertyValue("--arc-glance-icon"), 'url("chrome://browser/skin/zen-icons/link.svg")');
+  });
+
   test("copy link copies and shows a checkmark", () => {
     const z = startZen();
     const g = z.openGlance("https://a.example/");
