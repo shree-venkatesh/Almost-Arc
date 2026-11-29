@@ -31,6 +31,16 @@ class El {
   hasAttribute(k) { return this.attrs.has(k); }
   get id() { return this.getAttribute("id"); }
   get firstChild() { return this.children[0] || null; }
+  get nextSibling() { const c = this.parentNode?.children; return c ? c[c.indexOf(this) + 1] || null : null; }
+  get previousSibling() { const c = this.parentNode?.children; return c ? c[c.indexOf(this) - 1] || null : null; }
+  insertBefore(k, ref) {
+    k.remove(); k.parentNode = this;
+    if (!ref) this.children.push(k); else this.children.splice(this.children.indexOf(ref), 0, k);
+  }
+  // laid out in one row, 30 px apart, by position in the parent
+  getBoundingClientRect() { const i = this.parentNode ? this.parentNode.children.indexOf(this) : 0; return { left: i * 30, top: 0, width: 26, height: 26 }; }
+  setPointerCapture(id) { this.captured = id; }
+  releasePointerCapture() { this.captured = null; }
   append(...kids) { for (const k of kids) { k.remove(); k.parentNode = this; this.children.push(k); } }
   after(k) { const p = this.parentNode; k.remove(); k.parentNode = p; p.children.splice(p.children.indexOf(this) + 1, 0, k); }
   remove() { if (this.parentNode) { const c = this.parentNode.children; c.splice(c.indexOf(this), 1); this.parentNode = null; } }
@@ -280,6 +290,98 @@ describe("saved themes row", () => {
       for (let n = menu; n && !e.stopped; n = n.parentNode) for (const fn of n.listeners.get(type) || []) fn(e);
     }
     assert.equal(zenSaw, 0);
+  });
+
+  describe("drag to reorder", () => {
+    const three = () => new Map([[FILE, JSON.stringify({ v: 1, themes: [
+      { id: "aaaaaaaaaaaaaaaa", name: "A", theme: theme([[1, 1, 1]]) },
+      { id: "bbbbbbbbbbbbbbbb", name: "B", theme: theme([[2, 2, 2]]) },
+      { id: "cccccccccccccccc", name: "C", theme: theme([[3, 3, 3]]) },
+    ] })]]);
+    const centre = i => i * 30 + 13;
+    const list = z => z.panel.querySelector(".arc-saved-themes-list");
+    const press = (z, i) => z.swatches()[i].dispatch("pointerdown", { clientX: centre(i), clientY: 13, pointerId: 1 });
+    const move = (z, x) => list(z).dispatch("pointermove", { clientX: x, clientY: 13, pointerId: 1 });
+    const names = z => z.saved().map(t => t.name).join("");
+
+    test("dragging the first swatch past the last saves the new order, and doesn't apply it", async () => {
+      const z = await startZen({ files: three() });
+      await z.open();
+      const dragged = z.swatches()[0];
+      press(z, 0);
+      move(z, centre(0) + 10);
+      assert.equal(dragged.getAttribute("dragging"), "true");
+      move(z, centre(2) + 5);                  // past C's middle: after C
+      assert.deepEqual(z.swatches().map(b => b.getAttribute("title")), ["B", "C", "A"]);
+      list(z).dispatch("pointerup", { pointerId: 1 });
+      dragged.dispatch("click");               // the click a drag ends with
+      await settle();
+      assert.equal(names(z), "BCA");
+      assert.deepEqual(z.calls, [], "the theme wasn't applied");
+      assert.deepEqual(z.swatches().map(b => b.getAttribute("title")), ["B", "C", "A"]);
+      assert.equal(z.swatches()[2].hasAttribute("dragging"), false);
+    });
+
+    test("dragging to the front", async () => {
+      const z = await startZen({ files: three() });
+      await z.open();
+      press(z, 2);
+      move(z, centre(2) - 10);
+      move(z, centre(0) - 5);                  // before A's middle: before A
+      list(z).dispatch("pointerup", { pointerId: 1 });
+      await settle();
+      assert.equal(names(z), "CAB");
+    });
+
+    test("a press that barely moves is still a click: applies, order unchanged", async () => {
+      const z = await startZen({ files: three() });
+      await z.open();
+      press(z, 1);
+      move(z, centre(1) + 2);
+      list(z).dispatch("pointerup", { pointerId: 1 });
+      z.swatches()[1].dispatch("click");
+      await settle();
+      assert.equal(names(z), "ABC");
+      assert.deepEqual(plain(z.space.theme.gradientColors[0].c), [2, 2, 2]);
+    });
+
+    test("a cancelled drag puts everything back and saves nothing", async () => {
+      const z = await startZen({ files: three() });
+      await z.open();
+      const writes = z.writes.length;
+      press(z, 0);
+      move(z, centre(2) + 5);
+      list(z).dispatch("pointercancel", { pointerId: 1 });
+      await settle();
+      assert.equal(z.writes.length, writes);
+      assert.deepEqual(z.swatches().map(b => b.getAttribute("title")), ["A", "B", "C"]);
+    });
+
+    test("dropping it where it was writes nothing", async () => {
+      const z = await startZen({ files: three() });
+      await z.open();
+      const writes = z.writes.length;
+      press(z, 1);
+      move(z, centre(1) + 10);
+      move(z, centre(1) - 12);
+      list(z).dispatch("pointerup", { pointerId: 1 });
+      await settle();
+      assert.equal(z.writes.length, writes);
+      assert.equal(names(z), "ABC");
+    });
+
+    test("a theme another window saved meanwhile is kept, at the end", async () => {
+      const z = await startZen({ files: three() });
+      await z.open();
+      const data = JSON.parse(z.files.get(FILE));
+      data.themes.push({ id: "dddddddddddddddd", name: "D", theme: theme([[4, 4, 4]]) });
+      z.files.set(FILE, JSON.stringify(data));
+      press(z, 0);
+      move(z, centre(2) + 5);
+      list(z).dispatch("pointerup", { pointerId: 1 });
+      await settle();
+      assert.equal(names(z), "BCAD");
+    });
   });
 
   test("Zen changed its picker: no row, nothing breaks", async () => {

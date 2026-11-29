@@ -690,6 +690,13 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
   & .arc-saved-theme[default] {
     background: linear-gradient(135deg, light-dark(#f2f2f2, #3a3a3a) 0 50%, light-dark(#d6d6d6, #262626) 50% 100%);
   }
+  /* being dragged to a new place (arcSavedThemes.uc.js) */
+  & .arc-saved-theme[dragging] {
+    scale: 1.15;
+    opacity: .85;
+    cursor: grabbing;
+    z-index: 1;
+  }
   & .arc-saved-theme[selected] {
     outline: 2px solid currentColor;
     outline-offset: 2px;

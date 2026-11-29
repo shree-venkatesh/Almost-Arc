@@ -204,6 +204,10 @@
       menu.addEventListener(t, e => { if (e.target === menu) e.stopPropagation(); });
     }
 
+    list.addEventListener("pointerdown", onDragStart);
+    list.addEventListener("pointermove", onDragMove);
+    list.addEventListener("pointerup", e => onDragEnd(e, true));
+    list.addEventListener("pointercancel", e => onDragEnd(e, false));
     list.addEventListener("click", onListClick);
     list.addEventListener("contextmenu", onContextMenu);
     list.addEventListener("keydown", onListKey);
@@ -251,7 +255,64 @@
     showName(null);
   }
 
+  // ---- drag a swatch to reorder (owner, 2026-11-29) ----
+  // Pointer events, not HTML drag and drop (inside Zen's panel that would drag the
+  // window / start a link drag): press a swatch, move it 4+ px and it follows the pointer
+  // through the list (the others shift around it); let go and the new order is saved.
+  // The click a drag ends with is swallowed, so dropping doesn't also apply the theme.
+  const DRAG_PX = 4;
+  let drag = null;               // { el, id, x, y, pointerId, moving }
+  let swallowClick = false;
+  function onDragStart(e) {
+    swallowClick = false;
+    if (e.button !== 0 || renaming) return;
+    const sw = swatchOf(e.target);
+    if (!sw) return;
+    drag = { el: sw, id: sw.getAttribute("data-id"), x: e.clientX, y: e.clientY, pointerId: e.pointerId, moving: false };
+  }
+  function onDragMove(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    if (!drag.moving) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < DRAG_PX) return;
+      drag.moving = true;
+      drag.el.setAttribute("dragging", "true");
+      try { list.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    e.preventDefault();
+    // the nearest other swatch: go before it, or after it if the pointer is past its middle
+    let best = null, bestD = Infinity;
+    for (const o of list.querySelectorAll(".arc-saved-theme")) {
+      if (o === drag.el) continue;
+      const r = o.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (d < bestD) { bestD = d; best = { o, after: e.clientX > cx }; }
+    }
+    if (!best) return;
+    const ref = best.after ? best.o.nextSibling : best.o;
+    if (ref !== drag.el && ref !== drag.el.nextSibling) list.insertBefore(drag.el, ref);
+  }
+  async function onDragEnd(e, drop) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const d = drag;
+    drag = null;
+    if (!d.moving) return;
+    swallowClick = true;
+    d.el.removeAttribute("dragging");
+    try { list.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (!drop) { render(); return; }
+    const order = [...list.querySelectorAll(".arc-saved-theme")].map(b => b.getAttribute("data-id"));
+    await load();                    // another window may have changed them since
+    const pos = new Map(order.map((id, i) => [id, i]));
+    const before = store.themes.map(t => t.id).join();
+    // the dragged order; any theme this list didn't show (saved elsewhere) keeps its place at the end
+    store.themes.sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 1e9) - (pos.has(b.id) ? pos.get(b.id) : 1e9));
+    if (store.themes.map(t => t.id).join() !== before) save();
+    render();
+  }
+
   function onListClick(e) {
+    if (swallowClick) { swallowClick = false; return; }
     if (e.button !== 0) return;
     if (e.target?.closest?.(".arc-saved-themes-add")) { saveCurrent(); return; }
     const s = swatchTheme(e.target);
