@@ -10,8 +10,9 @@
 #      installed, the official Zen from Zen's own releases (signature checked);
 #      if there's no Zen profile, start Zen once in the background to create one.
 #   3. The parts that need admin rights, done here so nothing asks for a
-#      password: the script loader and app icon in Zen.app, and the almost-arc
-#      command in /usr/local/bin.
+#      password: the script loader and app icon in Zen.app (not the icon if you
+#      chose Zen's own in Settings > Almost Arc), and the almost-arc command in
+#      /usr/local/bin.
 #   4. The rest as the logged-in user: the curl installer with the release
 #      file this package carries (~/.almost-arc, the almost-arc command,
 #      install.sh into the profile).
@@ -65,7 +66,14 @@ if [ ! -f "$RES/config.js" ]; then
     cp "$tmp/app/vendor/fx-autoconfig/program/defaults/pref/config-prefs.js" "$RES/defaults/pref/"; } \
     || fail "macOS didn't allow changes to Zen. Run the installer again; if it keeps failing, use the Terminal install at almostarc.net."
 fi
-if [ "$(osascript -l JavaScript -e 'function run(a) { ObjC.import("AppKit");
+# The icon, unless you chose Zen's own in Settings > Almost Arc (almost-arc.app-icon
+# = "zen" in the default profile's prefs.js; install.sh checks the same, but it runs
+# with ALMOST_ARC_ICON=0 below since setting the icon needs the admin rights it has here)
+ZEN_ROOT="$H/Library/Application Support/zen"
+REL="$(awk -F= '/^\[Install/{f=1} f&&/^Default=/{print $2; exit}' "$ZEN_ROOT/profiles.ini" 2>/dev/null)"
+if [ -n "$REL" ] && grep -qs '^user_pref("almost-arc.app-icon", "zen");' "$ZEN_ROOT/$REL/prefs.js"; then
+  say "Keeping Zen's own icon (your choice in Settings > Almost Arc)"
+elif [ "$(osascript -l JavaScript -e 'function run(a) { ObjC.import("AppKit");
       var img = $.NSImage.alloc.initWithContentsOfFile(a[0]);
       return $.NSWorkspace.sharedWorkspace.setIconForFileOptions(img, a[1], 0); }' \
       "$tmp/app/assets/app-icon.png" "$APP" 2>/dev/null)" = true ]; then

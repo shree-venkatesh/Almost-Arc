@@ -112,6 +112,23 @@ jobs:
           almost-arc uninstall
           echo "after: $(icon_state)"; test "$(icon_state)" = "file=0 flag=0"
 
+      - name: The .pkg keeps your icon choice (Zen's own, from Settings > Almost Arc)
+        run: |
+          icon_state() {
+            local hex; hex="$(xattr -px com.apple.FinderInfo /Applications/Zen.app 2>/dev/null | tr -d ' \n')"
+            local flag=0; [ "${#hex}" -ge 18 ] && [ $(( 0x${hex:16:2} & 0x04 )) -ne 0 ] && flag=1
+            local file=0; [ -e /Applications/Zen.app/Icon$'\r' ] && file=1
+            echo "file=$file flag=$flag"
+          }
+          P="$HOME/Library/Application Support/zen"
+          REL="$(awk -F= '/^\[Install/{f=1} f&&/^Default=/{print $2; exit}' "$P/profiles.ini")"
+          echo 'user_pref("almost-arc.app-icon", "zen");' >> "$P/$REL/prefs.js"
+          sudo installer -pkg "Almost-Arc-for-Zen-$VERSION.pkg" -target /
+          grep "Keeping Zen's own icon" /var/log/install.log | tail -n 1
+          echo "with the choice: $(icon_state)"; test "$(icon_state)" = "file=0 flag=0"
+          almost-arc --version | grep -q "$VERSION"
+          sed -i '' '/almost-arc.app-icon/d' "$P/$REL/prefs.js"
+
       - uses: actions/upload-artifact@v4
         with:
           name: Almost-Arc-for-Zen-${{ env.VERSION }}
