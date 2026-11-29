@@ -188,4 +188,4 @@ if [ "$REOPEN_ZEN" = 1 ]; then
 else
   echo "Done. Open Zen -> about:support -> 'Clear startup cache', and let it restart."
 fi
-echo "Note: Zen updates remove the loader from the app folder - rerun this script after updating."
+echo "Note: if a Zen update ever removes the loader from the app folder, rerun this script (Zen shows a notice)."

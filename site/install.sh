@@ -133,7 +133,7 @@ main() {
     *)
       echo "Usage: almost-arc <command>"
       echo
-      echo "  install     Install Almost Arc into Zen again, e.g. after a Zen update (asks to quit Zen if it's open)"
+      echo "  install     Install Almost Arc into Zen again, e.g. if a Zen update switched it off (asks to quit Zen if it's open)"
       echo "  update      Download the latest Almost Arc and install it (asks to quit Zen if it's open)"
       echo "  uninstall   Remove Almost Arc from Zen, and this command"
       echo "  --version   Print the installed version"
@@ -163,7 +163,7 @@ EOF
   say ""
   if ALMOST_ARC_BETA="$beta" "$ROOT/app/install.sh"; then
     say ""
-    say "Later: 'almost-arc install' after a Zen update, 'almost-arc update' for a new"
+    say "Later: 'almost-arc install' if a Zen update switches it off, 'almost-arc update' for a new"
     say "Almost Arc version, 'almost-arc uninstall' to remove it."
     [ "$beta" = 0 ] || say "You're on the beta. 'almost-arc update' (without --beta) goes back to the latest release."
   else

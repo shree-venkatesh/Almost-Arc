@@ -113,11 +113,11 @@ After a Homebrew, Terminal or repo install, open `about:support`, click **Clear 
 | | Installer, Homebrew or Terminal command | From the repo |
 | --- | --- | --- |
 | **Update Almost Arc** | Click **Update** on the bar Zen shows, or run `almost-arc update` in Terminal | `git pull && ./install.sh` |
-| **After a Zen update** | `almost-arc install`, or open the installer again | `./install.sh` |
+| **If a Zen update switched it off** | `almost-arc install`, or open the installer again | `./install.sh` |
 | **Try the newest beta** | `almost-arc update --beta` (a plain `almost-arc update` goes back) | `git pull` gets betas already |
 | **Remove** | `almost-arc uninstall` (Homebrew: then `brew uninstall almost-arc`) | `./uninstall.sh` |
 
-Zen's updates replace the app, which removes the script loader and the Almost Arc icon, so the mod needs installing again. Your profile isn't touched, and Zen shows a notice when it happens.
+A Zen update can replace the app, which would remove the script loader and the Almost Arc icon; then the mod needs installing again. Usually it doesn't come to that. Your profile isn't touched, and Zen shows a notice if it happens.
 
 Removing puts everything back, including Zen's own icon.
 
