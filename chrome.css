@@ -487,11 +487,30 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
 }
 
 /* Peek (Zen's Glance), like Arc (arcGlanceBar.uc.js). Zen fades the page behind a peek
-   to 30 %: the toolbar fades with it (it's outside that page, so it stayed bright), and
-   the peek card gets its own toolbar on top: back / forward / reload on the left, copy
-   link + address in the middle, in the toolbar's sampled color. */
+   to 30 %: the toolbar becomes background too (it's outside that page, so it stayed
+   bright), and the peek card, as tall as the toolbar + page, gets its own toolbar on top
+   (in the toolbar's row): back / forward / reload on the left, copy link + address in
+   the middle, in the color sampled from the peeked page. */
+/* The toolbar turns into background: no page color (the theme shows, like around the
+   card), its buttons faded like the page behind, and not above the card, which starts
+   level with the top of the toolbar as in Arc (owner, 2026-11-29) */
 :root[arc-glance]:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) #zen-appcontent-navbar-wrapper {
-  opacity: .3 !important;
+  z-index: auto !important;
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+  &::before {
+    box-shadow: none !important;
+  }
+  & > * {
+    opacity: .3;
+  }
+}
+#zen-appcontent-navbar-wrapper > * {
+  transition: opacity .25s ease;
+}
+#tabbrowser-tabpanels .zen-glance-overlay .browserContainer[has-finished-animation="true"]:has(> .arc-glance-bar) {
+  margin: calc(-1 * var(--arc-bar-height)) auto 0 !important;
+  height: calc(100% + var(--arc-bar-height)) !important;
 }
 .browserSidebarContainer:not(.zen-glance-overlay) .arc-glance-bar {
   display: none;
