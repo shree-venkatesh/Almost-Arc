@@ -453,6 +453,15 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
 /* Easel tabs (arcEasel.uc.js sets the attribute while one is selected): no top toolbar,
    the drawing fills the card. The toolbar's row stays as an empty spacer so its top margin
    (the gap above the card) stays; the card gets back its rounded top corners. */
+/* Zen's toasts ("Copied URL", …) sit at the window's top right, where our toolbar is. The
+   toolbar is raised (z-index 2, so the page card doesn't paint over its shadow) and Zen's
+   toast container is inside a lower layer, so the toasts ended up under it: put them just
+   below the toolbar, over the page's top right corner (owner, 2026-11-29). On an easel the
+   toolbar is collapsed, so they keep Zen's spot. */
+:root:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]):not([almost-arc-easel]) #zen-toast-container {
+  top: calc(var(--zen-element-separation) + var(--arc-bar-height) + var(--zen-toast-spacing)) !important;
+}
+
 :root[almost-arc-easel]:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
   #zen-appcontent-navbar-wrapper {
     height: 0 !important;
