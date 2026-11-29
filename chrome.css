@@ -497,8 +497,19 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
   display: none;
 }
 .zen-glance-overlay .browserContainer:has(> .arc-glance-bar) {
+  /* Zen lays the card out in a row (the bar ended up as a little box left of the page,
+     owner's screenshot 2026-11-29): bar on top, page below */
+  display: flex !important;
+  flex-direction: column !important;
   box-shadow: var(--zen-big-shadow);
+  & > .arc-glance-bar {
+    align-self: stretch;
+    width: auto;
+  }
   & > .browserStack {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
     border-start-start-radius: 0 !important;
     border-start-end-radius: 0 !important;
     box-shadow: none !important;
