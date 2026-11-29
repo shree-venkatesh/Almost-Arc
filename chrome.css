@@ -462,6 +462,12 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
     overflow: clip !important;
     visibility: hidden !important;
   }
+  /* but the address bar must stay focusable: Cmd+T / New Tab / Cmd+L focus it and open Zen's
+     floating bar (a popover, so it shows above the page); a hidden one can't take focus, so
+     no new tab could be opened from an easel. Closed, it's clipped (and see-through) as before */
+  #zen-appcontent-navbar-wrapper #urlbar {
+    visibility: visible !important;
+  }
   #zen-appcontent-navbar-wrapper::before {
     display: none !important;
   }
