@@ -88,6 +88,11 @@
           "chrome://browser/content/browser.xhtml"
         ]
       },
+      "arcGlanceBar.uc.js": {
+        "include": [
+          "chrome://browser/content/browser.xhtml"
+        ]
+      },
       "arcNotices.uc.js": {
         "include": [
           "chrome://browser/content/browser.xhtml"

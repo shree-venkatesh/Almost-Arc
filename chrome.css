@@ -49,7 +49,7 @@
     z-index: 2 !important;
     min-height: var(--arc-bar-height) !important;
     height: var(--arc-bar-height) !important;
-    transition: background-color .25s ease, color .25s ease !important;
+    transition: background-color .25s ease, color .25s ease, opacity .25s ease !important;
   }
 
   /* Same shadow as the page card on the toolbar's top/sides (not the bottom,
@@ -483,6 +483,125 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
   #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer:not(.zen-glance-overlay) {
     border-top-left-radius: calc(var(--zen-native-inner-radius) / var(--zen-squircle-value)) !important;
     border-top-right-radius: calc(var(--zen-native-inner-radius) / var(--zen-squircle-value)) !important;
+  }
+}
+
+/* Peek (Zen's Glance), like Arc (arcGlanceBar.uc.js). Zen fades the page behind a peek
+   to 30 %: the toolbar fades with it (it's outside that page, so it stayed bright), and
+   the peek card gets its own toolbar on top: back / forward / reload on the left, copy
+   link + address in the middle, in the toolbar's sampled color. */
+:root[arc-glance]:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) #zen-appcontent-navbar-wrapper {
+  opacity: .3 !important;
+}
+.browserSidebarContainer:not(.zen-glance-overlay) .arc-glance-bar {
+  display: none;
+}
+.zen-glance-overlay .browserContainer:has(> .arc-glance-bar) {
+  box-shadow: var(--zen-big-shadow);
+  & > .browserStack {
+    border-start-start-radius: 0 !important;
+    border-start-end-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
+.arc-glance-bar {
+  --arc-glance-radius: calc(var(--zen-native-inner-radius) / var(--zen-squircle-value));
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--arc-bar-height);
+  padding-inline: 6px;
+  background: var(--arc-bar-bg);
+  color: var(--toolbar-color, currentColor);
+  border-bottom: 1px solid var(--arc-bar-divider);
+  corner-shape: round;
+  border-start-start-radius: var(--arc-glance-radius);
+  border-start-end-radius: var(--arc-glance-radius);
+  font: message-box;
+  font-size: 12.5px;
+  transition: opacity .15s ease;
+  &[arc-tone="dark"] {
+    color-scheme: dark;
+    color: #f2f2f2;
+    --arc-bar-divider: rgba(255,255,255,.08);
+    --arc-url-hover-bg: rgba(255,255,255,.08);
+  }
+  &[arc-tone="light"] {
+    color-scheme: light;
+    color: #1c1c1c;
+    --arc-bar-divider: rgba(0,0,0,.08);
+    --arc-url-hover-bg: rgba(0,0,0,.06);
+  }
+  /* shown once Zen's opening animation is done; gone with its closing fade */
+  .browserContainer:not([has-finished-animation="true"]) > &,
+  .zen-glance-overlay[fade-out="true"] & {
+    opacity: 0;
+  }
+  & .arc-glance-nav {
+    display: flex;
+    gap: 2px;
+    z-index: 1;
+  }
+  & .arc-glance-address {
+    position: absolute;
+    inset-inline: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  & .arc-glance-btn {
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    &:hover:not(:disabled) {
+      background: var(--arc-url-hover-bg);
+    }
+    &:disabled {
+      opacity: .35;
+    }
+  }
+  & .arc-glance-icon {
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    mask: var(--arc-glance-icon) center / 16px no-repeat;
+  }
+  & .arc-glance-copy[arc-copied] .arc-glance-icon {
+    mask-image: url("chrome://global/skin/icons/check.svg");
+  }
+  & .arc-glance-url {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    height: 26px;
+    padding-inline: 8px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: default;
+    &:hover {
+      background: var(--arc-url-hover-bg);
+    }
+    & .arc-url-text {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: pre;
+    }
+    & .arc-path {
+      opacity: .55;
+    }
   }
 }
 

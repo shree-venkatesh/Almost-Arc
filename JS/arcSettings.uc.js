@@ -144,6 +144,12 @@
       "defaultValue": true
     },
     {
+      "property": "almost-arc.glance-bar",
+      "label": "Peeks like Arc: the toolbar fades with the background, and the peek gets its own toolbar (back, forward, reload, copy link, address)",
+      "type": "checkbox",
+      "defaultValue": true
+    },
+    {
       "property": "almost-arc.easel",
       "label": "Easels: \"New Easel\" in the sidebar's + menu, the File menu and the tab menu opens a tab you can draw in (restart Zen)",
       "type": "checkbox",
