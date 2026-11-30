@@ -3,8 +3,10 @@
 // @description    A "Saved themes" row in Zen's space theme picker, under the preset
 //                 colors: + saves the theme of the space you're editing (its colors,
 //                 opacity and grain) under a name, a click on a saved one puts it on
-//                 that space, and right-click renames, updates or deletes it. Kept in
-//                 <profile>/almost-arc-themes.json, shared by every window and space.
+//                 that space, and right-click renames, updates or deletes it, or exports
+//                 them all to a file / imports a file's (added to yours) for another
+//                 computer. Kept in <profile>/almost-arc-themes.json, shared by every
+//                 window and space.
 //                 Pref: almost-arc.saved-themes (default true; restart Zen)
 // ==/UserScript==
 
@@ -159,9 +161,69 @@
     render();
   }
 
+  // ---- export / import (owner, 2026-11-29: to use them on another computer) ----
+  // A file like the saved one ({ v: 1, themes: [...] }), so the profile's own file can be
+  // imported too. Importing adds the file's themes after yours (not replacing them),
+  // skips any that look the same as one you have, and stops at MAX_THEMES. The file is
+  // someone else's input: size-checked and read through clean(), like the saved file.
+  const MAX_IMPORT_BYTES = 1024 * 1024;
+  let notice = null;              // a short message shown in the name label
+  function tell(text) {
+    notice = text;
+    showName(null);
+    setTimeout(() => { if (notice === text) { notice = null; showName(null); } }, 4000);
+  }
+  function pickFile(save) {
+    return new Promise(resolve => {
+      try {
+        const FP = Ci.nsIFilePicker;
+        const fp = Cc["@mozilla.org/filepicker;1"].createInstance(FP);
+        fp.init(window.browsingContext, save ? "Export saved themes" : "Import themes", save ? FP.modeSave : FP.modeOpen);
+        fp.appendFilter("Themes", "*.json");
+        fp.appendFilters(FP.filterAll);
+        if (save) { fp.defaultString = "Almost Arc themes.json"; fp.defaultExtension = "json"; }
+        fp.open(r => resolve(r !== FP.returnCancel && fp.file ? fp.file.path : null));
+      } catch (e) { console.error("[arcSavedThemes] file picker", e); resolve(null); }
+    });
+  }
+  async function exportThemes() {
+    await load();
+    if (!store.themes.length) { tell("No saved themes to export"); return; }
+    const path = await pickFile(true);
+    if (!path) return;
+    try {
+      await IOUtils.writeJSON(path, { v: 1, themes: JSON.parse(JSON.stringify(store.themes)) });
+      tell(`Exported ${store.themes.length} theme${store.themes.length === 1 ? "" : "s"}`);
+    } catch (e) { console.error("[arcSavedThemes] export", e); tell("Couldn't export"); }
+  }
+  async function importThemes() {
+    const path = await pickFile(false);
+    if (!path) return;
+    let incoming;
+    try {
+      const { size } = await IOUtils.stat(path);
+      if (!(size <= MAX_IMPORT_BYTES)) throw new Error(`too big: ${size}`);
+      incoming = clean(await IOUtils.readJSON(path)).themes;
+    } catch (e) { console.error("[arcSavedThemes] import", e); tell("Couldn't read that file"); return; }
+    await load();                    // add to what's saved now (another window may have saved some)
+    if (broken) { tell("Couldn't import"); return; }
+    let added = 0, full = false;
+    for (const t of incoming) {
+      if (store.themes.some(s => looksSame(s.theme, t.theme))) continue;
+      if (store.themes.length >= MAX_THEMES) { full = true; break; }
+      store.themes.push({ id: newId(), name: t.name, theme: t.theme });
+      added++;
+    }
+    if (added) save();
+    render();
+    tell(!incoming.length ? "No themes in that file"
+      : added ? `Imported ${added} theme${added === 1 ? "" : "s"}${full ? " (list full)" : ""}`
+      : full ? "The list is full" : "You have these already");
+  }
+
   // ---- the row ----
   let row = null, list = null, nameLabel = null, nameInput = null, menu = null;
-  let menuFor = null;             // the saved theme the context menu is about
+  let menuFor = null;             // the saved theme the context menu is about (null: the row)
   let renaming = null;            // the saved theme being renamed
 
   function el(tag, attrs = {}, html = false) {
@@ -194,8 +256,16 @@
     item("arc-saved-themes-apply", "Use this theme", apply);
     item("arc-saved-themes-rename", "Rename…", startRename);
     item("arc-saved-themes-update", "Replace with current colors", replaceWithCurrent);
-    menu.append(el("menuseparator"));
+    menu.append(el("menuseparator", { class: "arc-saved-themes-for-one" }));
     item("arc-saved-themes-delete", "Delete", remove);
+    menu.append(el("menuseparator", { class: "arc-saved-themes-for-one" }));
+    // these two work on the whole list, also from an empty one (a new computer)
+    for (const [id, label, fn] of [["arc-saved-themes-export", "Export saved themes…", exportThemes],
+                                   ["arc-saved-themes-import", "Import themes…", importThemes]]) {
+      const m = el("menuitem", { id, label });
+      m.addEventListener("command", () => { fn().catch(e => console.error("[arcSavedThemes]", e)); });
+      menu.append(m);
+    }
     row.append(menu);
     // Zen listens for popupshowing / popuphidden on the whole panel without checking
     // the target, so the menu's own would look like the picker opening and closing
@@ -209,7 +279,7 @@
     list.addEventListener("pointerup", e => onDragEnd(e, true));
     list.addEventListener("pointercancel", e => onDragEnd(e, false));
     list.addEventListener("click", onListClick);
-    list.addEventListener("contextmenu", onContextMenu);
+    row.addEventListener("contextmenu", onContextMenu);
     list.addEventListener("keydown", onListKey);
     list.addEventListener("mouseover", e => showName(swatchTheme(e.target)));
     list.addEventListener("mouseout", () => showName(null));
@@ -231,7 +301,7 @@
   function showName(saved) {
     if (!nameLabel) return;
     const s = saved || current();
-    nameLabel.setAttribute("value", s ? s.name : "");
+    nameLabel.setAttribute("value", !saved && notice ? notice : s ? s.name : "");
   }
 
   function render() {
@@ -353,12 +423,20 @@
     const s = swatchTheme(e.target);
     if (s) apply(s);
   }
+  // On a swatch: its items, then export / import. Anywhere else in the row (+, the gaps,
+  // an empty list): export / import only.
   function onContextMenu(e) {
+    if (e.target?.closest?.(".arc-saved-themes-rename")) return;   // the rename box: its own menu
     const s = swatchTheme(e.target);
-    if (!s) return;
     e.preventDefault();
     e.stopPropagation();
     menuFor = s;
+    for (const m of menu.children) {
+      const forOne = (m.id && !/-(export|import)$/.test(m.id)) || m.getAttribute("class") === "arc-saved-themes-for-one";
+      if (forOne && !s) m.setAttribute("hidden", "true"); else m.removeAttribute("hidden");
+    }
+    const exp = menu.querySelector("#arc-saved-themes-export");
+    if (store.themes.length) exp?.removeAttribute("disabled"); else exp?.setAttribute("disabled", "true");
     menu.openPopupAtScreen(e.screenX, e.screenY, true, e);
   }
   function onListKey(e) {

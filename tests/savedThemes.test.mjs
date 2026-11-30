@@ -65,7 +65,8 @@ class El {
   openPopupAtScreen() { this.opened = true; }
 }
 
-/** opts: files (Map), space (theme of the space being edited), noPresets (Zen changed) */
+/** opts: files (Map), space (theme of the space being edited), noPresets (Zen changed),
+ *  pick: the file the file picker returns (null: cancelled) */
 function startZen(opts = {}) {
   const o = { files: new Map(), prefs: {}, ...opts };
   const prefs = new Map(Object.entries(o.prefs));
@@ -106,16 +107,29 @@ function startZen(opts = {}) {
     async readJSON(p) { return JSON.parse(o.files.get(p)); },
     async writeJSON(p, data) { writes.push(p); o.files.set(p, JSON.stringify(data)); },
     async move(a, b) { o.files.set(b, o.files.get(a)); o.files.delete(a); },
+    async stat(p) { if (!o.files.has(p)) throw new Error("no file"); return { size: o.files.get(p).length }; },
   };
+  // the file picker: answers with opts.pick (or cancels), records how it was opened
+  const pickers = [];
+  const FP = { modeOpen: 0, modeSave: 1, returnOK: 0, returnCancel: 1, returnReplace: 2, filterAll: 1 };
+  const Ci = { nsIFilePicker: FP };
+  const Cc = { "@mozilla.org/filepicker;1": { createInstance: () => {
+    const fp = { filters: [], init(_bc, title, mode) { this.title = title; this.mode = mode; }, appendFilter(n, f) { this.filters.push(f); }, appendFilters() {},
+      open(cb) { pickers.push(this); this.file = o.pick ? { path: o.pick } : null; cb(o.pick ? FP.returnOK : FP.returnCancel); } };
+    return fp;
+  } } };
   const PathUtils = { profileDir: "/prof", join: (...a) => a.join("/") };
-  vm.runInNewContext(SRC, { window, document, Services, IOUtils, PathUtils, console: { error() {} }, setTimeout: () => 0 });
+  vm.runInNewContext(SRC, { window, document, Services, IOUtils, PathUtils, Cc, Ci, console: { error() {} }, setTimeout: () => 0 });
 
   const fire = (type, target) => { for (const fn of listeners.get(type) || []) fn({ type, target }); };
   const open = async () => { fire("popupshowing", panel); await settle(); };
   const row = () => panel.querySelector("#arc-saved-themes");
   const swatches = () => panel.querySelectorAll(".arc-saved-theme");
   const saved = () => JSON.parse(o.files.get(FILE) || '{"themes":[]}').themes;
-  return { panel, view, space, calls, files: o.files, writes, open, row, swatches, saved, fire };
+  const menuItem = id => panel.querySelector(`#${id}`);
+  const shown = () => panel.querySelector("#arc-saved-themes-menu").children.filter(m => m.tagName === "menuitem" && !m.hasAttribute("hidden")).map(m => m.id.replace("arc-saved-themes-", ""));
+  const label = () => panel.querySelector(".arc-saved-themes-name").getAttribute("value");
+  return { panel, view, space, calls, files: o.files, writes, open, row, swatches, saved, fire, pickers, opts: o, menuItem, shown, label };
 }
 
 function theme(colors, opacity = 0.5, texture = 0) {
@@ -397,5 +411,126 @@ describe("saved themes row", () => {
     const z = await startZen({ prefs: { "almost-arc.saved-themes": false } });
     await z.open();
     assert.equal(z.row(), null);
+  });
+});
+
+// Owner, 2026-11-29: export the saved themes to use them on another computer; from the
+// right-click menu; importing adds to the list.
+describe("export / import", () => {
+  const two = () => new Map([[FILE, JSON.stringify({ v: 1, themes: [
+    { id: "aaaaaaaaaaaaaaaa", name: "A", theme: theme([[1, 2, 3]]) }, { id: "bbbbbbbbbbbbbbbb", name: "B", theme: theme([[4, 5, 6]]) },
+  ] })]]);
+
+  test("right-click on a swatch: its items and export / import; elsewhere in the row (even empty): only export / import", async () => {
+    const z = await startZen({ files: two() });
+    await z.open();
+    z.swatches()[0].dispatch("contextmenu", {});
+    assert.deepEqual(z.shown(), ["apply", "rename", "update", "delete", "export", "import"]);
+    const ctx = z.panel.querySelector(".arc-saved-themes-add").dispatch("contextmenu", {});
+    assert.ok(ctx.prevented);
+    assert.deepEqual(z.shown(), ["export", "import"]);
+    assert.equal(z.menuItem("arc-saved-themes-export").hasAttribute("disabled"), false);
+
+    const empty = await startZen();
+    await empty.open();
+    empty.row().dispatch("contextmenu", {});
+    assert.ok(empty.panel.querySelector("#arc-saved-themes-menu").opened);
+    assert.deepEqual(empty.shown(), ["export", "import"]);
+    assert.equal(empty.menuItem("arc-saved-themes-export").getAttribute("disabled"), "true", "nothing to export");
+  });
+
+  test("right-click in the rename box is left to the text box", async () => {
+    const z = await startZen({ files: two() });
+    await z.open();
+    const ctx = z.panel.querySelector(".arc-saved-themes-rename").dispatch("contextmenu", {});
+    assert.equal(ctx.prevented, false);
+  });
+
+  test("export writes every saved theme to the file you pick", async () => {
+    const z = await startZen({ files: two(), pick: "/home/me/themes.json" });
+    await z.open();
+    z.row().dispatch("contextmenu", {});
+    z.menuItem("arc-saved-themes-export").dispatch("command");
+    await settle();
+    assert.equal(z.pickers[0].mode, 1, "a save dialog");
+    const out = JSON.parse(z.files.get("/home/me/themes.json"));
+    assert.equal(out.v, 1);
+    assert.deepEqual(out.themes.map(t => t.name), ["A", "B"]);
+    assert.deepEqual(out.themes[1].theme.gradientColors[0].c, [4, 5, 6]);
+    assert.equal(z.label(), "Exported 2 themes");
+  });
+
+  test("import adds the file's new themes after yours, skips ones you have, keeps names", async () => {
+    const files = two();
+    files.set("/usb/t.json", JSON.stringify({ v: 1, themes: [
+      { id: "aaaaaaaaaaaaaaaa", name: "Same colors as A", theme: theme([[1, 2, 3]]) },
+      { id: "cccccccccccccccc", name: "Sunset", theme: theme([[250, 120, 60], [90, 20, 80]]) },
+      { name: "No id", theme: theme([[7, 8, 9]], 0.8) },
+    ] }));
+    const z = await startZen({ files, pick: "/usb/t.json" });
+    await z.open();
+    z.row().dispatch("contextmenu", {});
+    z.menuItem("arc-saved-themes-import").dispatch("command");
+    await settle();
+    assert.equal(z.pickers[0].mode, 0, "an open dialog");
+    const s = z.saved();
+    assert.deepEqual(s.map(t => t.name), ["A", "B", "Sunset", "No id"]);
+    assert.equal(s[0].id, "aaaaaaaaaaaaaaaa");
+    assert.equal(new Set(s.map(t => t.id)).size, 4, "fresh ids");
+    assert.equal(s[3].theme.opacity, 0.8);
+    assert.equal(z.swatches().length, 4);
+    assert.equal(z.label(), "Imported 2 themes");
+  });
+
+  test("importing what you already have adds nothing", async () => {
+    const files = two();
+    files.set("/t.json", files.get(FILE));
+    const z = await startZen({ files, pick: "/t.json" });
+    await z.open();
+    z.row().dispatch("contextmenu", {});
+    z.menuItem("arc-saved-themes-import").dispatch("command");
+    await settle();
+    assert.equal(z.saved().length, 2);
+    assert.equal(z.label(), "You have these already");
+  });
+
+  test("import stops when the list is full (40)", async () => {
+    const mk = (n, base) => Array.from({ length: n }, (_, i) => ({ name: `T${base + i}`, theme: theme([[base + i, 0, 0]]) }));
+    const files = new Map([[FILE, JSON.stringify({ v: 1, themes: mk(38, 0) })], ["/t.json", JSON.stringify({ v: 1, themes: mk(5, 100) })]]);
+    const z = await startZen({ files, pick: "/t.json" });
+    await z.open();
+    z.row().dispatch("contextmenu", {});
+    z.menuItem("arc-saved-themes-import").dispatch("command");
+    await settle();
+    assert.equal(z.saved().length, 40);
+    assert.equal(z.label(), "Imported 2 themes (list full)");
+  });
+
+  test("a file that isn't themes: nothing changes", async () => {
+    for (const [content, msg] of [["not json", "Couldn't read that file"], [JSON.stringify({ hello: 1 }), "No themes in that file"],
+                                  [JSON.stringify({ themes: [{ name: "x", theme: theme([[1, 1, 1]]) }], pad: "x".repeat(1024 * 1024) }), "Couldn't read that file"]]) {
+      const files = two();
+      files.set("/t.json", content);
+      const z = await startZen({ files, pick: "/t.json" });
+      await z.open();
+      z.row().dispatch("contextmenu", {});
+      z.menuItem("arc-saved-themes-import").dispatch("command");
+      await settle();
+      assert.deepEqual(z.saved().map(t => t.name), ["A", "B"]);
+      assert.equal(z.label(), msg);
+    }
+  });
+
+  test("cancelling the dialog does nothing", async () => {
+    const z = await startZen({ files: two() });
+    await z.open();
+    const before = z.files.get(FILE);
+    z.row().dispatch("contextmenu", {});
+    z.menuItem("arc-saved-themes-import").dispatch("command");
+    z.menuItem("arc-saved-themes-export").dispatch("command");
+    await settle();
+    assert.equal(z.pickers.length, 2);
+    assert.equal(z.files.get(FILE), before);
+    assert.equal(z.files.size, 1);
   });
 });
