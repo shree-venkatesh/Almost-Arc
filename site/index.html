@@ -287,12 +287,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
   .hero { grid-template-columns: minmax(0, 540px) minmax(0, 1fr); gap: 88px; }
   .view.home h1 { font-size: 60px; }
   .view.home .lede { font-size: 20px; }
-  .highlights { margin-top: 72px; }
 }
-.highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 56px; }
-.highlights .feature { text-decoration: none; transition: border-color .15s, background-color .15s; }
-.highlights .feature:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--rule)); background: color-mix(in srgb, var(--accent) 4%, transparent); }
-.all-features { margin: 14px 0 0; font-size: 14px; color: var(--dim); }
 
 /* the preview: a small Zen window with Almost Arc, drawn in CSS. Sizes are in em,
    and 1em scales with the preview's width (10px at 640px wide). */
@@ -425,7 +420,6 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
   .page { overflow: visible; }
   .view { padding: 36px 22px 48px; }
   .view.home { padding-top: 32px; }
-  .highlights { margin-top: 40px; }
   .view.fine { padding-top: 16px; padding-bottom: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -547,12 +541,6 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
             <div class="d-pip"><div class="d-vid-fill"></div><div class="d-pip-top"><i></i><i></i></div><div class="d-pip-bar"></div></div>
           </figure>
           </div>
-        </div>
-        <div class="highlights">
-          <a class="feature" href="#features"><h3><span class="dot"></span>Centered URL pill</h3></a>
-          <a class="feature" href="#features"><h3><span class="dot"></span>Toolbar tinted to the page</h3></a>
-          <a class="feature" href="#features"><h3><span class="dot"></span>Arc-style Picture-in-Picture</h3></a>
-          <a class="feature" href="#features"><h3><span class="dot"></span>Updates itself</h3></a>
         </div>
       </section>
 
