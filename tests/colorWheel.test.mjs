@@ -52,6 +52,7 @@ function load(opts = {}) {
   picker.handleColorPositions = function (positions) {
     for (const d of positions) placed.push({ ...d.position, color: [...this.getColorFromPosition(d.position.x, d.position.y, d.type)] });
   };
+  picker.dots = [];
   picker.createDot = function (color) { created.push(color); };
   if (!o.noTextMethods) Object.assign(picker, zenTextMethods(o));
   const repaints = [];
@@ -80,8 +81,11 @@ function load(opts = {}) {
     picker, wheel, style, zenCalls, repaints, prefs, observers, ZEN_WHITE, placed, created,
     openPicker() { fire("popupshowing", { target: panel }); fire("popupshown", { target: panel }); },
     /** You click a preset swatch: Zen applies it while the click runs. */
-    clickPreset(apply) {
-      fire("click", { target: { closest: sel => (sel === "#PanelUI-zen-gradient-generator-color-pages" ? {} : null) } });
+    clickPreset(apply, color) {
+      fire("click", { target: {
+        closest: sel => (sel === "#PanelUI-zen-gradient-generator-color-pages" ? {} : null),
+        getAttribute: a => (a === "data-color" && color ? color.join(", ") : null),
+      } });
       const result = apply();
       timers.splice(0).forEach(fn => fn());   // the click is over
       return result;
@@ -113,34 +117,41 @@ function zenTextMethods(o) {
 // a color still has a hue (not white, grey or black)
 const hued = ([r, g, b]) => Math.max(r, g, b) - Math.min(r, g, b) > 40;
 const brightness = ([r, g, b]) => (r + g + b) / 3;
+function hsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+  if (!d) return { h: 0, s: 0, l };
+  const h = max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h * 60, s: d / (1 - Math.abs(2 * l - 1)), l };
+}
+const hueGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+// the wheel is 300 x 300: center (150, 150), the dots move within a radius of 150
+const at = (deg, t) => [150 + t * 150 * Math.cos(deg * Math.PI / 180), 150 + t * 150 * Math.sin(deg * Math.PI / 180)];
+// Zen's first page of presets (= Arc's), data-color
+const NAVY = [102, 103, 137], RED = [242, 94, 107], WHITE = [242, 234, 228], BLUE = [108, 186, 217];
+/** Pick a preset whose first color is `color`; Zen gives it the spot (x, y) (any). */
+function pickPreset(z, color, dots = [{ ID: 0, position: { x: 190, y: 150 } }]) {
+  z.clickPreset(() => z.picker.handleColorPositions(dots), color);
+}
 
 describe("Arc's color map", () => {
-  // the wheel is 300 x 300: center (150, 150), the dots move within a radius of 150
-  test("the center is near-black", () => {
+  test("the angle is the hue: red right, then clockwise yellow, green, blue", () => {
     const z = load();
     z.openPicker();
-    assert.ok(brightness(z.colorAt(150, 150)) < 25, String(z.colorAt(150, 150)));
-  });
-
-  // Owner, 2026-11-17: stretch the inner (dark to full color) part out
-  test("the full color is about 80% of the way out (red at 0 degrees)", () => {
-    const z = load();
-    z.openPicker();
-    const [r, g, b] = z.colorAt(150 + 0.8 * 150, 150);
-    assert.ok(r > 220 && g < 50 && b < 50, String([r, g, b]));
-    const half = z.colorAt(150 + 0.5 * 150, 150);
-    assert.ok(half[0] < 170, `still darker halfway: ${half}`);
-  });
-
-  // Owner, 2026-11-17: less white at the edges
-  test("the edge is a light version of the hue, nowhere near white or grey", () => {
-    const z = load();
-    z.openPicker();
-    const edge = [[300, 150], [150, 300], [0, 150], [150, 0]].map(([x, y]) => z.colorAt(x, y));
-    for (const c of edge) {
-      assert.ok(hued(c) && Math.max(...c) - Math.min(...c) > 100, `strongly hued: ${c}`);
-      assert.ok(brightness(c) > 130 && Math.min(...c) < 180, `light, not white: ${c}`);
+    for (const [deg, want] of [[0, 0], [60, 60], [120, 120], [240, 240], [300, 300]]) {
+      const { h } = hsl(z.colorAt(...at(deg, 0.5)));
+      assert.ok(hueGap(h, want) < 3, `${deg} degrees: hue ${h}`);
     }
+  });
+
+  test("a space with no dots yet: full colors halfway out, dark at the center, light at the edge", () => {
+    const z = load();
+    z.openPicker();
+    const [r, g, b] = z.colorAt(...at(0, 0.5));
+    assert.ok(r > 220 && g < 40 && b < 40, String([r, g, b]));
+    assert.ok(hsl(z.colorAt(150, 150)).l < 0.3, String(z.colorAt(150, 150)));
+    const edge = [0, 90, 180, 270].map(d => z.colorAt(...at(d, 1)));
+    for (const c of edge) assert.ok(hued(c) && hsl(c).l > 0.7 && Math.min(...c) < 230, `light, not white: ${c}`);
     assert.equal(new Set(edge.map(String)).size, 4, "a different color in each direction");
   });
 
@@ -165,65 +176,108 @@ describe("Arc's color map", () => {
   test("a preset swatch keeps its exact color; the wheel is Arc's again right after", () => {
     const z = load();
     z.openPicker();
-    assert.deepEqual(z.clickPreset(() => z.colorAt(300, 150)), z.ZEN_WHITE);
+    assert.deepEqual(z.clickPreset(() => z.colorAt(300, 150), RED), z.ZEN_WHITE);
     assert.notDeepEqual(z.colorAt(300, 150), z.ZEN_WHITE);
   });
 });
 
-describe("preset colors on Arc's map", () => {
-  // a preset color, whatever spot Zen picks for it; lightness ~51%
-  const PRESET = [200, 60, 60];
-  const lightness = ([r, g, b]) => (Math.max(r, g, b) + Math.min(r, g, b)) / 2 / 255 * 100;
-
-  // Owner, 2026-11-19: pick a preset, then move its dot: it jumped to another color
-  test("a preset keeps its exact colors, but its dots go where Arc's map has them", () => {
-    const z = load({ zen: () => PRESET });
+// Owner, 2026-11-29: in Arc, each preset brings up its own wheel, for colors around its
+// tone. Measured in a recording of Arc's picker: the preset's saturation everywhere, its
+// lightness at half the radius, about 0.26 darker at the center and lighter at the edge.
+describe("the map follows the preset you pick", () => {
+  test("navy: muted, darker colors all over (Arc: saturation 0.16, lightness 0.15 to 0.66)", () => {
+    const z = load();
     z.openPicker();
-    // Zen's spots: 40 px right of the center (angle 0) and 40 px below it (angle 90)
-    z.clickPreset(() => z.picker.handleColorPositions([{ ID: 0, position: { x: 190, y: 150 } }, { ID: 1, position: { x: 150, y: 190 } }]));
-    assert.equal(z.placed.length, 2);
-    for (const p of z.placed) assert.deepEqual(p.color, PRESET, "the preset's color, not the map's");
-    const [a, b] = z.placed;
-    assert.ok(Math.abs(a.y - 150) < 0.01 && a.x > 250 && a.x < 285, `same angle, further out: ${a.x}, ${a.y}`);
-    assert.ok(Math.abs(b.x - 150) < 0.01 && b.y > 250 && b.y < 285, `${b.x}, ${b.y}`);
-    // moving the dot now: the map gives the same lightness there, no jump
-    const moved = z.colorAt(a.x, a.y);
-    assert.ok(Math.abs(lightness(moved) - lightness(PRESET)) < 2, `${moved} vs ${PRESET}`);
-    assert.ok(moved[0] > moved[1] + 100, "still red");
+    pickPreset(z, NAVY);
+    for (const deg of [0, 60, 120, 180, 240, 300]) {
+      for (const t of [0.2, 0.5, 0.8]) {
+        const { s } = hsl(z.colorAt(...at(deg, t)));
+        assert.ok(Math.abs(s - 0.15) < 0.04, `${deg} degrees, ${t}: saturation ${s}`);
+      }
+    }
+    assert.ok(hsl(z.colorAt(150, 150)).l < 0.25, "dark center");
+    const edge = hsl(z.colorAt(...at(90, 1))).l;
+    assert.ok(edge > 0.65 && edge < 0.78, `edge ${edge}`);
   });
 
-  test("a very light preset color goes to the edge, a black one to the center", () => {
-    const z = load({ zen: (x, y) => (y < 150 ? [250, 245, 240] : [0, 0, 0]) });
+  test("red: vivid colors all over", () => {
+    const z = load();
     z.openPicker();
-    z.clickPreset(() => z.picker.handleColorPositions([{ ID: 0, position: { x: 150, y: 100 } }, { ID: 1, position: { x: 150, y: 200 } }]));
-    assert.ok(Math.abs(z.placed[0].y - 0) < 0.01, `edge: ${z.placed[0].y}`);
-    assert.ok(Math.abs(z.placed[1].y - 150) < 0.01, `center: ${z.placed[1].y}`);
+    pickPreset(z, RED);
+    for (const deg of [60, 120, 240]) assert.ok(hsl(z.colorAt(...at(deg, 0.4))).s > 0.8, `${deg}`);
+  });
+
+  test("white: pale colors all over, even at the center (Arc: lightness 0.61 to 0.96)", () => {
+    const z = load();
+    z.openPicker();
+    pickPreset(z, WHITE);
+    const center = hsl(z.colorAt(150, 150)), edge = hsl(z.colorAt(...at(120, 1)));
+    assert.ok(center.l > 0.6 && center.l < 0.72, `center ${center.l}`);
+    assert.ok(edge.l > 0.94, `edge ${edge.l}`);
+    assert.ok(Math.abs(center.s - hsl(WHITE).s) < 0.03, "the preset's saturation");
+  });
+
+  test("the preset's dot goes halfway out on its own hue, with its exact color; moving it there doesn't jump", () => {
+    const z = load({ zen: () => [10, 20, 30] });
+    z.openPicker();
+    pickPreset(z, BLUE);   // Zen put it 40 px right of the center (angle 0)
+    const p = z.placed[0];
+    const want = at(hsl(BLUE).h, 0.5);
+    assert.ok(Math.hypot(p.x - want[0], p.y - want[1]) < 0.5, `${p.x}, ${p.y} vs ${want}`);
+    assert.deepEqual(p.color, [10, 20, 30], "Zen's color while the preset applies (Zen then paints data-color)");
+    const moved = z.colorAt(p.x, p.y);
+    assert.ok(moved.every((v, i) => Math.abs(v - BLUE[i]) <= 2), `${moved} vs ${BLUE}`);
+  });
+
+  test("a preset's other dots keep their colors, placed by their lightness on the new map", () => {
+    const z = load({ zen: (x, y) => (y > 150 ? [250, 245, 240] : y < 150 ? [0, 0, 0] : RED) });
+    z.openPicker();
+    pickPreset(z, RED, [{ ID: 0, position: { x: 190, y: 150 } }, { ID: 1, position: { x: 150, y: 190 } }, { ID: 2, position: { x: 150, y: 110 } }]);
+    assert.deepEqual(z.placed[1].color, [250, 245, 240]);
+    assert.ok(Math.hypot(z.placed[1].x - 150, z.placed[1].y - 150) > 149, "very light: the edge");
+    assert.ok(Math.hypot(z.placed[2].x - 150, z.placed[2].y - 150) < 0.01, "black: the center");
   });
 
   test("dots you move yourself are placed where you put them", () => {
-    const z = load({ zen: () => PRESET });
+    const z = load({ zen: () => RED });
     z.openPicker();
     z.picker.handleColorPositions([{ ID: 0, position: { x: 190, y: 150 } }]);
     assert.deepEqual([z.placed[0].x, z.placed[0].y], [190, 150]);
-    assert.notDeepEqual(z.placed[0].color, PRESET, "the map's color");
+    assert.notDeepEqual(z.placed[0].color, RED, "the map's color");
+  });
+});
+
+describe("a space's saved dots", () => {
+  test("a dot you dragged away from the preset's spot stays put, and its map comes back", () => {
+    const z = load();
+    z.openPicker();
+    pickPreset(z, NAVY);
+    const spot = at(200, 0.85), c = z.colorAt(...spot), other = z.colorAt(...at(30, 0.3));
+    // reopened later: Zen draws the saved dots again
+    z.openPicker();
+    z.picker.createDot({ c, position: { x: spot[0], y: spot[1] }, isPrimary: true }, true);
+    assert.deepEqual(z.created[0].position, { x: spot[0], y: spot[1] });
+    const again = z.colorAt(...at(30, 0.3));
+    assert.ok(again.every((v, i) => Math.abs(v - other[i]) <= 2), `navy's map again: ${again} vs ${other}`);
   });
 
-  test("a saved dot whose spot has another color (a preset from before) is drawn at its color's spot", () => {
-    const z = load({ zen: () => PRESET });
+  test("a saved dot on another hue's angle (a preset from before) is turned to its own, same distance", () => {
+    const z = load();
     z.openPicker();
-    z.picker.createDot({ c: PRESET, position: { x: 190, y: 150 }, isPrimary: true }, true);
+    z.picker.createDot({ c: RED, position: { x: 150, y: 190 }, isPrimary: true }, true);   // red, but below the center
     const d = z.created[0];
-    assert.ok(d.position.x > 250 && Math.abs(d.position.y - 150) < 0.01, JSON.stringify(d.position));
-    assert.deepEqual(d.c, PRESET);
+    const want = at(hsl(RED).h, 40 / 150);
+    assert.ok(Math.hypot(d.position.x - want[0], d.position.y - want[1]) < 0.5, JSON.stringify(d.position));
+    assert.deepEqual(d.c, RED);
     assert.equal(d.isPrimary, true);
   });
 
-  test("a saved dot made on Arc's map stays exactly where it was", () => {
+  test("the next space starts from its own first dot, not the last preset", () => {
     const z = load();
     z.openPicker();
-    const c = z.colorAt(230, 120);
-    z.picker.createDot({ c, position: { x: 230, y: 120 } }, true);
-    assert.deepEqual(z.created[0].position, { x: 230, y: 120 });
+    pickPreset(z, NAVY);
+    z.openPicker();
+    assert.ok(hsl(z.colorAt(...at(120, 0.5))).s > 0.8, "no dots yet: full colors");
   });
 
   test("custom colors (no spot on the wheel) are left alone", () => {
