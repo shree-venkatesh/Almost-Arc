@@ -460,6 +460,22 @@ describe("export / import", () => {
     assert.equal(z.label(), "Exported 2 themes");
   });
 
+  test("export from a swatch writes just that theme, named after it", async () => {
+    const z = await startZen({ files: two(), pick: "/home/me/b.json" });
+    await z.open();
+    z.swatches()[1].dispatch("contextmenu", {});
+    assert.equal(z.menuItem("arc-saved-themes-export").getAttribute("label"), "Export this theme…");
+    z.menuItem("arc-saved-themes-export").dispatch("command");
+    await settle();
+    assert.equal(z.pickers[0].defaultString, "B.json");
+    const out = JSON.parse(z.files.get("/home/me/b.json"));
+    assert.deepEqual(out.themes.map(t => t.name), ["B"]);
+    assert.equal(z.label(), "Exported B");
+    // elsewhere in the row it's all of them again
+    z.row().dispatch("contextmenu", {});
+    assert.equal(z.menuItem("arc-saved-themes-export").getAttribute("label"), "Export saved themes…");
+  });
+
   test("import adds the file's new themes after yours, skips ones you have, keeps names", async () => {
     const files = two();
     files.set("/usb/t.json", JSON.stringify({ v: 1, themes: [

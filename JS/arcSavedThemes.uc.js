@@ -173,7 +173,7 @@
     showName(null);
     setTimeout(() => { if (notice === text) { notice = null; showName(null); } }, 4000);
   }
-  function pickFile(save) {
+  function pickFile(save, fileName = "Almost Arc themes.json") {
     return new Promise(resolve => {
       try {
         const FP = Ci.nsIFilePicker;
@@ -181,19 +181,23 @@
         fp.init(window.browsingContext, save ? "Export saved themes" : "Import themes", save ? FP.modeSave : FP.modeOpen);
         fp.appendFilter("Themes", "*.json");
         fp.appendFilters(FP.filterAll);
-        if (save) { fp.defaultString = "Almost Arc themes.json"; fp.defaultExtension = "json"; }
+        if (save) { fp.defaultString = fileName; fp.defaultExtension = "json"; }
         fp.open(r => resolve(r !== FP.returnCancel && fp.file ? fp.file.path : null));
       } catch (e) { console.error("[arcSavedThemes] file picker", e); resolve(null); }
     });
   }
+  // From a swatch: just that theme (owner, 2026-11-29); from elsewhere in the row: all.
   async function exportThemes() {
+    const one = menuFor;
     await load();
-    if (!store.themes.length) { tell("No saved themes to export"); return; }
-    const path = await pickFile(true);
+    const themes = one ? store.themes.filter(t => t.id === one.id) : store.themes;
+    if (!themes.length) { tell(one ? "That theme is gone" : "No saved themes to export"); return; }
+    const fileName = one ? `${one.name.replace(/[\\/:*?"<>|]/g, "-").replace(/^\.+/, "") || "Theme"}.json` : undefined;
+    const path = await pickFile(true, fileName);
     if (!path) return;
     try {
-      await IOUtils.writeJSON(path, { v: 1, themes: JSON.parse(JSON.stringify(store.themes)) });
-      tell(`Exported ${store.themes.length} theme${store.themes.length === 1 ? "" : "s"}`);
+      await IOUtils.writeJSON(path, { v: 1, themes: JSON.parse(JSON.stringify(themes)) });
+      tell(one ? `Exported ${one.name}` : `Exported ${themes.length} theme${themes.length === 1 ? "" : "s"}`);
     } catch (e) { console.error("[arcSavedThemes] export", e); tell("Couldn't export"); }
   }
   async function importThemes() {
@@ -436,6 +440,7 @@
       if (forOne && !s) m.setAttribute("hidden", "true"); else m.removeAttribute("hidden");
     }
     const exp = menu.querySelector("#arc-saved-themes-export");
+    exp?.setAttribute("label", s ? "Export this theme…" : "Export saved themes…");
     if (store.themes.length) exp?.removeAttribute("disabled"); else exp?.setAttribute("disabled", "true");
     menu.openPopupAtScreen(e.screenX, e.screenY, true, e);
   }
