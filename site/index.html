@@ -54,19 +54,19 @@
 <style>
 /* The page is a browser window with Almost Arc installed: a space gradient,
    a sidebar with the window buttons and the sections as tabs, and the page
-   card with its toolbar and centered URL pill. Colors are Catppuccin (Latte light, Mocha dark). */
+   card with its toolbar and centered URL pill. Colors are Catppuccin (Latte light, Frappé dark). */
 :root {
-  /* light: Catppuccin Latte (base #eff1f5, text #4c4f69, mauve #8839ef,
+  /* light: Catppuccin Latte, one step darker (mantle #e6e9ef, text #4c4f69, mauve #8839ef,
      red #d20f39); the space is pale lavender, pink and rosewater */
-  --g1: #e3e4fa; --g2: #efdcf1; --g3: #f5dedb;           /* space gradient, top to bottom */
+  --g1: #d3d5f1; --g2: #e1cce6; --g3: #eacfcb;           /* space gradient, top to bottom */
   --side-fg: #4c4f69; --side-dim: rgb(76 79 105 / .62);
   --tab-hover: rgb(255 255 255 / .35); --tab-on: rgb(255 255 255 / .8);
   --tile: rgb(255 255 255 / .45); --tile-edge: rgb(255 255 255 / .6);
-  --card: #eff1f5; --card-edge: rgb(76 79 105 / .08);
+  --card: #e6e9ef; --card-edge: rgb(76 79 105 / .1);
   --shadow: 0 0 0 1px rgb(76 79 105 / .06), 0 2px 6px rgb(76 79 105 / .07), 0 18px 48px rgb(136 57 239 / .14);
-  --bar: #e6e9ef; --pill: rgb(76 79 105 / .07); --pill-hover: rgb(76 79 105 / .12);
-  --fg: #4c4f69; --dim: #6c6f85; --faint: #9ca0b0; --rule: #dce0e8;
-  --code-bg: #1e1e2e; --code-fg: #cdd6f4; --chip: #dce0e8;
+  --bar: #dce0e8; --pill: rgb(76 79 105 / .08); --pill-hover: rgb(76 79 105 / .12);
+  --fg: #4c4f69; --dim: #5c5f77; --faint: #8c8fa1; --rule: #ccd0da;
+  --code-bg: #303446; --code-fg: #c6d0f5; --chip: #ccd0da;
   --accent: #8839ef; --accent-2: #d20f39; --on-accent: #ffffff;
   /* film grain over the space gradient */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -77,32 +77,32 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    /* dark: Catppuccin Mocha (base #1e1e2e, text #cdd6f4, mauve #cba6f7, red #f38ba8) */
-    --g1: #2a2740; --g2: #372b48; --g3: #3f2b40;
-    --side-fg: #cdd6f4; --side-dim: rgb(205 214 244 / .6);
-    --tab-hover: rgb(205 214 244 / .07); --tab-on: rgb(205 214 244 / .14);
-    --tile: rgb(205 214 244 / .08); --tile-edge: rgb(205 214 244 / .1);
-    --card: #1e1e2e; --card-edge: rgb(205 214 244 / .06);
-    --shadow: 0 0 0 1px rgb(205 214 244 / .05), 0 18px 48px rgb(17 17 27 / .55);
-    --bar: #181825; --pill: rgb(205 214 244 / .07); --pill-hover: rgb(205 214 244 / .11);
-    --fg: #cdd6f4; --dim: #a6adc8; --faint: #7f849c; --rule: #313244;
-    --code-bg: #11111b; --code-fg: #cdd6f4; --chip: #313244;
-    --accent: #cba6f7; --accent-2: #f38ba8; --on-accent: #11111b; --grain-opacity: .6;
+    /* dark: Catppuccin Frappé (base #303446, text #c6d0f5, mauve #ca9ee6, red #e78284) */
+    --g1: #3b3a58; --g2: #463a5a; --g3: #4e3a52;
+    --side-fg: #c6d0f5; --side-dim: rgb(198 208 245 / .6);
+    --tab-hover: rgb(198 208 245 / .07); --tab-on: rgb(198 208 245 / .14);
+    --tile: rgb(198 208 245 / .08); --tile-edge: rgb(198 208 245 / .1);
+    --card: #303446; --card-edge: rgb(198 208 245 / .06);
+    --shadow: 0 0 0 1px rgb(198 208 245 / .05), 0 18px 48px rgb(35 38 52 / .55);
+    --bar: #292c3c; --pill: rgb(198 208 245 / .07); --pill-hover: rgb(198 208 245 / .11);
+    --fg: #c6d0f5; --dim: #a5adce; --faint: #838ba7; --rule: #414559;
+    --code-bg: #232634; --code-fg: #c6d0f5; --chip: #414559;
+    --accent: #ca9ee6; --accent-2: #e78284; --on-accent: #232634; --grain-opacity: .6;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  /* dark: Catppuccin Mocha (base #1e1e2e, text #cdd6f4, mauve #cba6f7, red #f38ba8) */
-  --g1: #2a2740; --g2: #372b48; --g3: #3f2b40;
-  --side-fg: #cdd6f4; --side-dim: rgb(205 214 244 / .6);
-  --tab-hover: rgb(205 214 244 / .07); --tab-on: rgb(205 214 244 / .14);
-  --tile: rgb(205 214 244 / .08); --tile-edge: rgb(205 214 244 / .1);
-  --card: #1e1e2e; --card-edge: rgb(205 214 244 / .06);
-  --shadow: 0 0 0 1px rgb(205 214 244 / .05), 0 18px 48px rgb(17 17 27 / .55);
-  --bar: #181825; --pill: rgb(205 214 244 / .07); --pill-hover: rgb(205 214 244 / .11);
-  --fg: #cdd6f4; --dim: #a6adc8; --faint: #7f849c; --rule: #313244;
-  --code-bg: #11111b; --code-fg: #cdd6f4; --chip: #313244;
-  --accent: #cba6f7; --accent-2: #f38ba8; --on-accent: #11111b; --grain-opacity: .6;
+  /* dark: Catppuccin Frappé (base #303446, text #c6d0f5, mauve #ca9ee6, red #e78284) */
+  --g1: #3b3a58; --g2: #463a5a; --g3: #4e3a52;
+  --side-fg: #c6d0f5; --side-dim: rgb(198 208 245 / .6);
+  --tab-hover: rgb(198 208 245 / .07); --tab-on: rgb(198 208 245 / .14);
+  --tile: rgb(198 208 245 / .08); --tile-edge: rgb(198 208 245 / .1);
+  --card: #303446; --card-edge: rgb(198 208 245 / .06);
+  --shadow: 0 0 0 1px rgb(198 208 245 / .05), 0 18px 48px rgb(35 38 52 / .55);
+  --bar: #292c3c; --pill: rgb(198 208 245 / .07); --pill-hover: rgb(198 208 245 / .11);
+  --fg: #c6d0f5; --dim: #a5adce; --faint: #838ba7; --rule: #414559;
+  --code-bg: #232634; --code-fg: #c6d0f5; --chip: #414559;
+  --accent: #ca9ee6; --accent-2: #e78284; --on-accent: #232634; --grain-opacity: .6;
   color-scheme: dark;
 }
 
