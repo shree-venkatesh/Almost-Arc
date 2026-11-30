@@ -496,7 +496,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="hero-text">
           <img class="hero-mark" src="/logo.png" alt="" width="72" height="72">
           <h1>Zen Browser, almost Arc.</h1>
-          <p class="lede">A free mod that gives Zen Arc's look and feel: a centered URL pill, a toolbar tinted to the page, Arc's pop-out sidebar and Picture-in-Picture.</p>
+          <p class="lede">A free mod that gives Zen Arc's look and feel.</p>
           <div class="actions" id="home-actions" hidden>
             <a class="btn btn-primary" id="download" href="https://github.com/shree-venkatesh/Almost-Arc/releases/latest" hidden
                data-goatcounter-click="download-pkg" data-goatcounter-title="Downloaded the installer">
@@ -504,8 +504,8 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
               Download for Mac</a>
             <a class="btn btn-ghost" href="#install" data-view-link="install">Other ways to install</a>
           </div>
-          <p class="meta" id="download-meta" hidden>macOS 13 or later · Free and open source</p>
-          <p class="note" id="download-zen" hidden>Don't have Zen yet? The installer installs it for you.</p>
+          <p class="meta" id="download-meta" hidden>macOS 13 or later</p>
+          <p class="note" id="download-zen" hidden>Installs Zen too, if you need it.</p>
 
           <div id="home-brew">
             <p class="label">Install with Homebrew</p>
@@ -514,7 +514,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
   <span class="p">$ </span>almost-arc install</pre>
               <button class="copy" type="button" data-copy="brew install shree-venkatesh/tap/almost-arc&#10;almost-arc install" data-goatcounter-click="install-brew-copy" data-goatcounter-title="Copied Homebrew command">Copy</button>
             </div>
-            <p class="note">Don't have Zen yet? It's installed for you. <a href="#install">More ways to install</a></p>
+            <p class="note">Installs Zen too, if you need it. <a href="#install">More ways to install</a></p>
           </div>
           </div>
           <div>
@@ -546,21 +546,18 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
             </div>
             <div class="d-pip"><div class="d-vid-fill"></div><div class="d-pip-top"><i></i><i></i></div><div class="d-pip-bar"></div></div>
           </figure>
-            <p class="demo-cap">Switch tabs: the toolbar takes each page's color, and the playing video pops out.</p>
           </div>
         </div>
         <div class="highlights">
-          <a class="feature" href="#features"><h3><span class="dot"></span>Centered URL pill</h3><p>Domain bright, path dimmed. Click it for Zen's floating address bar.</p></a>
-          <a class="feature" href="#features"><h3><span class="dot"></span>Toolbar tinted to the page</h3><p>The toolbar takes the color of the top of each page.</p></a>
-          <a class="feature" href="#features"><h3><span class="dot"></span>Arc-style Picture-in-Picture</h3><p>Videos pop out when you leave the tab, with Arc's controls.</p></a>
-          <a class="feature" href="#features"><h3><span class="dot"></span>Updates itself</h3><p>An Update button in Zen when a new version is out.</p></a>
+          <a class="feature" href="#features"><h3><span class="dot"></span>Centered URL pill</h3></a>
+          <a class="feature" href="#features"><h3><span class="dot"></span>Toolbar tinted to the page</h3></a>
+          <a class="feature" href="#features"><h3><span class="dot"></span>Arc-style Picture-in-Picture</h3></a>
+          <a class="feature" href="#features"><h3><span class="dot"></span>Updates itself</h3></a>
         </div>
-        <p class="all-features"><a href="#features">All features</a> · <a href="#whats-new">What's new</a></p>
       </section>
 
       <section class="view" id="view-install" data-view="install" hidden>
         <h2>Install</h2>
-        <p class="sub">Every way gets the same mod. Each one installs Zen first if you don't have it.</p>
 
         <div id="install-pkg" hidden>
           <p class="started" id="started" hidden><b>Your download has started.</b> When it finishes, open it and follow these steps.</p>
@@ -586,7 +583,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <pre><span class="p">$ </span>curl -fsSL https://almostarc.net/install.sh | bash</pre>
           <button class="copy" type="button" data-copy="curl -fsSL https://almostarc.net/install.sh | bash" data-goatcounter-click="install-curl-copy" data-goatcounter-title="Copied curl command">Copy</button>
         </div>
-        <p class="note">If Zen is open, it asks to quit it and opens it again afterwards. Later, <code>almost-arc update</code> updates it and <code>almost-arc uninstall</code> removes it.</p>
+        <p class="note">Later: <code>almost-arc update</code>, <code>almost-arc uninstall</code>.</p>
 
         <p class="label">With Sine</p>
         <p>In <a href="https://github.com/CosmoCreeper/Sine">Sine</a>, install <code>shree-venkatesh/Almost-Arc</code>. Sine keeps it updated.</p>
@@ -594,23 +591,26 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
 
       <section class="view" id="view-features" data-view="features" hidden>
         <h2>Features</h2>
-        <p class="sub">What changes in Zen once it's installed.</p>
         <div class="features">
           <div class="feature"><h3><span class="dot"></span>Centered URL pill</h3><p>Sized to the address, domain bright and path dimmed. Click it for Zen's floating address bar.</p></div>
-          <div class="feature"><h3><span class="dot"></span>Toolbar tinted to the page</h3><p>The toolbar takes the color of the top of each page, so it reads as part of the page.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Toolbar tinted to the page</h3><p>The toolbar takes the color of the top of each page.</p></div>
           <div class="feature"><h3><span class="dot"></span>Arc's pop-out sidebar</h3><p>In compact mode, the sidebar slides out full height with the window buttons at its top.</p></div>
-          <div class="feature"><h3><span class="dot"></span>Auto Picture-in-Picture</h3><p>A playing video pops out when you switch tabs or desktops, or to an app in full screen, and comes back when you return. Zen still on the same desktop? It stays put.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Auto Picture-in-Picture</h3><p>A playing video pops out when you switch tabs or desktops, or to an app in full screen, and comes back when you return.</p></div>
           <div class="feature"><h3><span class="dot"></span>Arc-style PiP controls</h3><p>Back to Tab, 15-second skips, a slim progress bar. Swipe the window into a corner.</p></div>
-          <div class="feature"><h3><span class="dot"></span>Cmd+Z for tabs</h3><p>Reopens tabs you closed and puts moved or pinned tabs back, with safeguards.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Cmd+Z for tabs</h3><p>Reopens tabs you closed and puts moved or pinned tabs back.</p></div>
           <div class="feature"><h3><span class="dot"></span>Easels</h3><p>A tab you draw and write in: pen, text, shapes and arrows. It saves as you go and stays with the tab.</p></div>
-          <div class="feature"><h3><span class="dot"></span>Updates itself</h3><p>When a new version is out, Zen shows a bar with an Update button. No Terminal.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Updates itself</h3><p>When a new version is out, Zen shows a bar with an Update button.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Peeks like Arc</h3><p>A peek gets its own toolbar, in the page's color.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Arc's color wheel</h3><p>Each preset brings up its own wheel of colors, like Arc's.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Saved themes</h3><p>Save a space's colors, switch back with a click, drag to reorder, export to another Mac.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Mouse-wheel spaces</h3><p>Scroll between spaces without looping from the last back to the first.</p></div>
+          <div class="feature"><h3><span class="dot"></span>Settings in Zen</h3><p>An Almost Arc tab in Zen's settings, with a choice of app icon.</p></div>
           <div class="feature"><h3><span class="dot"></span>Copy link, one click</h3><p>The copy button sits next to the pill and turns into a checkmark when you copy.</p></div>
         </div>
       </section>
 
       <section class="view" id="view-whats-new" data-view="whats-new" hidden>
         <h2>What's new</h2>
-        <p class="sub">Every release, newest first.</p>
         <article class="rel" id="v1.3.5">
           <div class="rel-when">
             <a class="rel-ver" href="https://github.com/shree-venkatesh/Almost-Arc/releases/tag/v1.3.5">1.3.5</a>
@@ -620,7 +620,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Take your saved themes with you</h3>
             <ul>
-              <li><span class="kind new">New</span><b>Export and import saved themes.</b> Right-click a saved theme to export just that one, or right-click elsewhere in the Saved themes row to export them all. On another computer, Import adds them to your list, skipping any you already have.</li>
+              <li><span class="kind new">New</span>Export saved themes and import them on another Mac. Right-click one theme to export just it.</li>
             </ul>
           </div>
         </article>
@@ -632,7 +632,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>A color wheel for every preset</h3>
             <ul>
-              <li><span class="kind new">New</span><b>The color wheel follows the preset, like Arc's.</b> Each preset brings up its own wheel for colors around its tone: navy gives muted, darker colors all over, white gives pastels, red or yellow vivid ones. A space keeps its wheel when you open the picker again.</li>
+              <li><span class="kind new">New</span>Each preset brings up its own wheel: navy gives muted colors, white pastels, red vivid ones.</li>
             </ul>
           </div>
         </article>
@@ -644,7 +644,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Reorder your saved themes</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Drag saved themes to reorder them.</b> In a space's color picker, the theme you drag follows the cursor, the others slide out of its way, and the new order is kept when you let go.</li>
+            <li><span class="kind new">New</span>Drag saved themes to reorder them.</li>
             </ul>
           </div>
         </article>
@@ -656,8 +656,8 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Peeks like Arc</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Peeks like Arc.</b> A link opened as a peek (from a pinned tab, for example) gets its own toolbar on top: back, forward, reload, copy link and its address, in the page's color. The card reaches up to the top of the window, and the main toolbar fades into the background behind it.</li>
-            <li><span class="kind fix">Fix</span><b>The Mac installer keeps your app icon.</b> If you picked Zen's own icon in Settings, installing or updating with the installer no longer puts the Almost Arc icon back.</li>
+            <li><span class="kind new">New</span>A peek gets its own toolbar in the page's color, and the main toolbar fades behind it.</li>
+            <li><span class="kind fix">Fix</span>The Mac installer keeps the app icon you picked.</li>
             </ul>
           </div>
         </article>
@@ -669,8 +669,8 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>New tabs from an easel, and visible toasts</h3>
             <ul>
-            <li><span class="kind fix">Fix</span><b>Opening a tab from an easel.</b> Cmd+T, the New Tab button and Cmd+L work again while you're on an easel.</li>
-            <li><span class="kind fix">Fix</span><b>Zen's pop-up messages</b> ("Copied URL" and the like) no longer hide behind the toolbar: they show just below it.</li>
+            <li><span class="kind fix">Fix</span>Cmd+T, New Tab and Cmd+L work on an easel again.</li>
+            <li><span class="kind fix">Fix</span>Zen's pop-up messages ("Copied URL") no longer hide behind the toolbar.</li>
             </ul>
           </div>
         </article>
@@ -682,9 +682,9 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Saved themes, and smoother space scrolling</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Saved themes.</b> In a space's color picker, under the preset colors: + saves the colors you have, and a click puts a saved one back, so you can switch between them. Right-click to rename, update or delete one.</li>
-            <li><span class="kind new">New</span><b>White text for longer.</b> Pick a lighter color before the text and icons turn black.</li>
-            <li><span class="kind fix">Fix</span><b>Scrolling between spaces with a mouse</b> no longer loops from the first space to the last: past the first it opens Zen's Library (routing, downloads and more), and scrolling back closes it. It also goes the other way round now, and a little less eagerly.</li>
+            <li><span class="kind new">New</span>Saved themes in a space's color picker: + saves the current colors, a click puts them back.</li>
+            <li><span class="kind new">New</span>Text and icons stay white on lighter colors.</li>
+            <li><span class="kind fix">Fix</span>Mouse-wheel scrolling between spaces no longer loops; past the first it opens Zen's Library.</li>
             </ul>
           </div>
         </article>
@@ -696,9 +696,9 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Settings, and your choice of icon</h3>
             <ul>
-            <li><span class="kind new">New</span><b>An Almost Arc tab in Zen's settings.</b> Zen → Settings → Almost Arc, right after Zen Mods, has all of the mod's settings, whichever way you installed it.</li>
-            <li><span class="kind new">New</span><b>Choose Zen's icon (Mac).</b> The first thing in that tab: the Almost Arc icon or Zen's own, side by side. Click one and the Dock switches; updates keep your choice.</li>
-            <li><span class="kind fix">Fix</span><b>The update notice</b> checks again after you update, so it no longer offers a version you already have or one that isn't out.</li>
+            <li><span class="kind new">New</span>An Almost Arc tab in Zen's settings.</li>
+            <li><span class="kind new">New</span>Choose between the Almost Arc icon and Zen's own (Mac).</li>
+            <li><span class="kind fix">Fix</span>The update notice no longer offers a version you already have.</li>
             </ul>
           </div>
         </article>
@@ -710,8 +710,8 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Easels in every window</h3>
             <ul>
-            <li><span class="kind fix">Fix</span><b>Easels work in every window.</b> An easel used to work only in the window it was opened in. Now each window shows it, and what you draw in one shows up in the others within a second.</li>
-            <li><span class="kind new">New</span><b>The copy you're not using is grayed out,</b> so it's clear which window's easel is live. Click into that window and it comes back.</li>
+            <li><span class="kind fix">Fix</span>Easels work in every window and stay in sync.</li>
+            <li><span class="kind new">New</span>The copy in the window you're not using is grayed out.</li>
             </ul>
           </div>
         </article>
@@ -723,10 +723,10 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Easels</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Easels.</b> New Easel in the sidebar's + menu opens a tab you draw and write in: a pen, text boxes, rectangles, ellipses and arrows, an eraser, colors and sizes. It saves as you go and stays with the tab, even after a restart. The toolbar hides while you're on one.</li>
-            <li><span class="kind new">New</span><b>Select and move.</b> Drag a box over things in an easel to move, delete or restyle them. Cmd+Z undoes any of it.</li>
-            <li><span class="kind fix">Fix</span><b>Theme presets on the color wheel</b> keep their colors, and their dot now sits where the wheel has that color, so moving it doesn't jump.</li>
-            <li><span class="kind fix">Fix</span><b>Uninstalling</b> now also removes the color wheel script.</li>
+            <li><span class="kind new">New</span>Easels: a tab you draw and write in, from the sidebar's + menu.</li>
+            <li><span class="kind new">New</span>Select, move and restyle things in an easel; Cmd+Z undoes it.</li>
+            <li><span class="kind fix">Fix</span>Moving a preset's dot on the color wheel no longer jumps to another color.</li>
+            <li><span class="kind fix">Fix</span>Uninstalling also removes the color wheel script.</li>
             </ul>
           </div>
         </article>
@@ -738,10 +738,10 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Arc's colors, and Cmd+Z for themes</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Arc's color wheel.</b> In a space's theme picker, the direction picks the color and going out goes from dark to the full color to a lighter version of it, never white or grey at the edge.</li>
-            <li><span class="kind new">New</span><b>Cmd+Z undoes theme changes</b>, one change at a time, along with your tab changes.</li>
-            <li><span class="kind fix">Fix</span><b>Resize the PiP right after it snaps back</b> on screen. It used to undo your resize for a few seconds.</li>
-            <li><span class="kind fix">Fix</span><b>The PiP snaps back the moment you let go</b>, not half a second later.</li>
+            <li><span class="kind new">New</span>Arc's color wheel in a space's theme picker.</li>
+            <li><span class="kind new">New</span>Cmd+Z undoes theme changes.</li>
+            <li><span class="kind fix">Fix</span>You can resize the PiP right after it snaps back.</li>
+            <li><span class="kind fix">Fix</span>The PiP snaps back as soon as you let go.</li>
             </ul>
           </div>
         </article>
@@ -753,12 +753,12 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Fling the PiP, and Zen stays put</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Drag and flick the Picture-in-Picture window</b> with the mouse, like Arc. Let go while moving and it glides to that corner; let go slowly and it stays.</li>
-            <li><span class="kind new">New</span><b>Updating offers to quit Zen</b> if it's open, then opens it again with your tabs.</li>
-            <li><span class="kind fix">Fix</span><b>Auto Picture-in-Picture stays put while Zen is on screen.</b> It pops out when you switch desktops, switch to an app in full screen, switch tabs or minimize.</li>
-            <li><span class="kind fix">Fix</span><b>Zen no longer jumps back in front</b> a moment after you switch to another app while a video plays.</li>
-            <li><span class="kind fix">Fix</span><b>Mouse wheels no longer move the PiP window.</b> A trackpad swipe still does.</li>
-            <li><span class="kind fix">Fix</span><b>No stray button in full-screen video.</b></li>
+            <li><span class="kind new">New</span>Flick the PiP window into a corner with the mouse, like Arc.</li>
+            <li><span class="kind new">New</span>Updating offers to quit and reopen Zen.</li>
+            <li><span class="kind fix">Fix</span>Auto-PiP no longer pops out while Zen is still on screen.</li>
+            <li><span class="kind fix">Fix</span>Zen no longer jumps back in front after you switch apps.</li>
+            <li><span class="kind fix">Fix</span>Mouse wheels no longer move the PiP window.</li>
+            <li><span class="kind fix">Fix</span>No stray button in full-screen video.</li>
             </ul>
           </div>
         </article>
@@ -770,8 +770,8 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Undo Clear, and a clean uninstall</h3>
             <ul>
-            <li><span class="kind fix">Fix</span><b>Cmd+Z brings back every tab Zen's Clear closed</b>, not just up to 5.</li>
-            <li><span class="kind fix">Fix</span><b>Uninstalling puts Zen's own icon back.</b> Before, Zen could show a plain folder icon afterwards.</li>
+            <li><span class="kind fix">Fix</span>Cmd+Z brings back every tab Zen's Clear closed.</li>
+            <li><span class="kind fix">Fix</span>Uninstalling puts Zen's own icon back.</li>
             </ul>
           </div>
         </article>
@@ -783,10 +783,10 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Install without Terminal</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Mac installer.</b> Download, open, click through. If Zen is open, it asks you to quit it.</li>
-            <li><span class="kind new">New</span><b>Installs Zen for you</b> if you don't have it, with every install method. It's the official Zen, checked to be signed by the Zen team.</li>
-            <li><span class="kind new">New</span><b>Update from inside Zen.</b> When a new version is out, click <b>Update</b> on the bar Zen shows, then <b>Restart Zen</b>.</li>
-            <li><span class="kind new">New</span><b>Copied checkmark</b> on the copy-link button.</li>
+            <li><span class="kind new">New</span>A Mac installer.</li>
+            <li><span class="kind new">New</span>Installs the official Zen if you don't have it.</li>
+            <li><span class="kind new">New</span>Update from inside Zen.</li>
+            <li><span class="kind new">New</span>A checkmark on the copy-link button when you copy.</li>
             <li><span class="kind chg">Tweak</span>Your <code>browser.urlbar.formatting.enabled</code> setting is no longer overridden.</li>
             </ul>
           </div>
@@ -799,10 +799,10 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Its own icon, and a heads-up when things break</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Almost Arc app icon</b> for Zen in the Dock and Finder. Uninstalling puts Zen's own icon back.</li>
-            <li><span class="kind new">New</span><b>A notice when a Zen update switches the mod's scripts off</b>, with the one command that fixes it.</li>
-            <li><span class="kind new">New</span><b>A notice when a new version is out</b>, at most one check a day.</li>
-            <li><span class="kind fix">Fix</span><b>Auto-PiP with several monitors:</b> clicking an app that doesn't cover Zen no longer pops the video out.</li>
+            <li><span class="kind new">New</span>An Almost Arc app icon for Zen.</li>
+            <li><span class="kind new">New</span>A notice when a Zen update switches the mod's scripts off.</li>
+            <li><span class="kind new">New</span>A notice when a new version is out.</li>
+            <li><span class="kind fix">Fix</span>With several monitors, clicking an app that doesn't cover Zen no longer pops the video out.</li>
             <li><span class="kind fix">Fix</span>Switching tabs pops videos out again after you've switched apps and come back.</li>
             </ul>
           </div>
@@ -815,10 +815,10 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Smoother installs</h3>
             <ul>
-            <li><span class="kind fix">Fix</span><b>Long URLs are cut once, at the end</b> of the pill, so the domain always shows.</li>
+            <li><span class="kind fix">Fix</span>Long URLs are cut at the end, so the domain always shows.</li>
             <li><span class="kind new">New</span><code>almost-arc update</code> works for Homebrew installs too.</li>
-            <li><span class="kind fix">Fix</span><b>Clear help when macOS blocks the install</b>, with the App Management setting to turn on.</li>
-            <li><span class="kind chg">Tweak</span>No more <code>sudo</code>: the installer asks for your password only when it needs it.</li>
+            <li><span class="kind fix">Fix</span>Clearer help when macOS blocks the install.</li>
+            <li><span class="kind chg">Tweak</span>No more <code>sudo</code>.</li>
             </ul>
           </div>
         </article>
@@ -830,9 +830,9 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Picture-in-Picture, like Arc</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Arc's PiP controls:</b> Back to Tab, the site's name, 15-second skips and a slim progress bar.</li>
-            <li><span class="kind new">New</span><b>Minimize keeps the video playing</b>, so you keep hearing it.</li>
-            <li><span class="kind new">New</span><b>Flick PiP into a corner</b> with a two-finger swipe.</li>
+            <li><span class="kind new">New</span>Arc's PiP controls.</li>
+            <li><span class="kind new">New</span>Minimizing the PiP keeps the video playing.</li>
+            <li><span class="kind new">New</span>Swipe the PiP into a corner.</li>
             </ul>
           </div>
         </article>
@@ -844,8 +844,8 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>No more www.</h3>
             <ul>
-            <li><span class="kind new">New</span><b>Hides <code>www.</code></b> in the URL pill, like Arc.</li>
-            <li><span class="kind new">New</span><b>Install without Homebrew</b> with one Terminal command.</li>
+            <li><span class="kind new">New</span>Hides <code>www.</code> in the URL pill.</li>
+            <li><span class="kind new">New</span>Install without Homebrew.</li>
             </ul>
           </div>
         </article>
@@ -869,8 +869,8 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           <div class="rel-body">
             <h3>Settings that stick</h3>
             <ul>
-            <li><span class="kind new">New</span>Every Almost Arc setting shows in <code>about:config</code> (search <code>almost-arc</code>).</li>
-            <li><span class="kind fix">Fix</span>Changes you make there survive a restart, and 1.0 settings carry over.</li>
+            <li><span class="kind new">New</span>Every setting shows in <code>about:config</code>.</li>
+            <li><span class="kind fix">Fix</span>Settings survive a restart, and 1.0 settings carry over.</li>
             </ul>
           </div>
         </article>
@@ -893,7 +893,6 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
 
       <section class="view" id="view-help" data-view="help" hidden>
         <h2>Help</h2>
-        <p class="sub">The usual questions.</p>
         <div class="qa"><h3>Zen updated and the mod looks half gone</h3><p>A Zen update can remove the part of the mod that lives in the app. Zen shows a notice if that happens: run <code>almost-arc install</code>, or open the installer again.</p></div>
         <div class="qa"><h3>How do I update Almost Arc?</h3><p>Click <b>Update</b> on the bar Zen shows when a new version is out, or run <code>almost-arc update</code>.</p></div>
         <div class="qa"><h3>macOS says it can't verify the installer</h3><p>The installer isn't signed by Apple yet. Click <b>Done</b> on the message, then:</p>
@@ -902,12 +901,12 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
             <li><b>Scroll down</b> to the <b>Security</b> section and click <b>Open Anyway</b> next to the installer's name.</li>
             <li>Enter your password and click <b>Open</b>.</li>
           </ol></div>
-        <div class="qa"><h3>How do I remove it?</h3><p>Run <code>almost-arc uninstall</code>. Zen goes back to how it was, including its icon.</p></div>
+        <div class="qa"><h3>How do I remove it?</h3><p>Run <code>almost-arc uninstall</code>. Zen goes back to how it was.</p></div>
         <div class="qa"><h3>Does it work on Windows or Linux?</h3><p>It's built for Zen on macOS. Linux mostly works with <code>./install.sh</code>; Windows isn't supported.</p></div>
-        <div class="qa"><h3>Found a bug, or have an idea?</h3><p><a href="https://tally.so/r/q5DNBY" data-goatcounter-click="feedback-form" data-goatcounter-title="Opened the feedback form">Send feedback</a>: a short form, no account needed. Have a GitHub account? You can also <a href="https://github.com/shree-venkatesh/Almost-Arc/issues" data-goatcounter-click="github-issues" data-goatcounter-title="Opened GitHub issues">open an issue</a>.</p></div>
+        <div class="qa"><h3>Found a bug, or have an idea?</h3><p><a href="https://tally.so/r/q5DNBY" data-goatcounter-click="feedback-form" data-goatcounter-title="Opened the feedback form">Send feedback</a>, or <a href="https://github.com/shree-venkatesh/Almost-Arc/issues" data-goatcounter-click="github-issues" data-goatcounter-title="Opened GitHub issues">open an issue on GitHub</a>.</p></div>
       </section>
 
-      <p class="view fine">Almost Arc is a free, independent mod, licensed under the MPL-2.0. Not affiliated with Zen, The Browser Company or Arc.</p>
+      <p class="view fine">MPL-2.0. Not affiliated with Zen, The Browser Company or Arc.</p>
     </div>
   </main>
 </div>
@@ -1052,7 +1051,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
       var v = document.createElement('a');
       v.href = '#whats-new'; v.textContent = 'Version ' + String(rel.tag_name).replace(/^v/, '');
       meta.textContent = '';
-      meta.append(v, ' · macOS 13 or later · Free and open source');
+      meta.append(v, ' · macOS 13 or later');
     })
     .catch(function () {});
 })();
