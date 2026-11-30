@@ -54,19 +54,19 @@
 <style>
 /* The page is a browser window with Almost Arc installed: a space gradient,
    a sidebar with the window buttons and the sections as tabs, and the page
-   card with its toolbar and centered URL pill. Colors are Catppuccin (Latte light, Frappé dark). */
+   card with its toolbar and centered URL pill. Colors are Catppuccin, tinted lavender (Latte light, Macchiato dark). */
 :root {
-  /* light: Catppuccin Latte, two steps darker (crust #dce0e8, text #4c4f69, mauve #8839ef,
-     red #d20f39); the space is pale lavender, pink and rosewater */
-  --g1: #c3c6ea; --g2: #d4bedb; --g3: #dfc1bd;           /* space gradient, top to bottom */
+  /* light: Catppuccin Latte tinted lavender (#7287fd; text #4c4f69, mauve
+     #8839ef, red #d20f39); the space goes lavender to blue */
+  --g1: #c7d3fa; --g2: #bac8fb; --g3: #a1c0fa;           /* space gradient, top to bottom */
   --side-fg: #4c4f69; --side-dim: rgb(76 79 105 / .62);
   --tab-hover: rgb(255 255 255 / .35); --tab-on: rgb(255 255 255 / .8);
   --tile: rgb(255 255 255 / .45); --tile-edge: rgb(255 255 255 / .6);
-  --card: #dce0e8; --card-edge: rgb(76 79 105 / .12);
+  --card: #e4e9f7; --card-edge: rgb(76 79 105 / .08);
   --shadow: 0 0 0 1px rgb(76 79 105 / .06), 0 2px 6px rgb(76 79 105 / .07), 0 18px 48px rgb(136 57 239 / .14);
-  --bar: #ccd0da; --pill: rgb(76 79 105 / .09); --pill-hover: rgb(76 79 105 / .12);
-  --fg: #4c4f69; --dim: #5c5f77; --faint: #7c7f93; --rule: #bcc0cc;
-  --code-bg: #303446; --code-fg: #c6d0f5; --chip: #bcc0cc;
+  --bar: #d7def2; --pill: rgb(76 79 105 / .08); --pill-hover: rgb(76 79 105 / .12);
+  --fg: #4c4f69; --dim: #5c5f77; --faint: #8c8fa1; --rule: #bdc5e1;
+  --code-bg: #1e1e2e; --code-fg: #cdd6f4; --chip: #bdc5e1;
   --accent: #8839ef; --accent-2: #d20f39; --on-accent: #ffffff;
   /* film grain over the space gradient */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -77,32 +77,32 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    /* dark: Catppuccin Frappé, a step lighter (surface #3a3f55, text #c6d0f5, mauve #ca9ee6, red #e78284) */
-    --g1: #4a4870; --g2: #56496e; --g3: #5f4863;
-    --side-fg: #c6d0f5; --side-dim: rgb(198 208 245 / .6);
-    --tab-hover: rgb(198 208 245 / .07); --tab-on: rgb(198 208 245 / .14);
-    --tile: rgb(198 208 245 / .08); --tile-edge: rgb(198 208 245 / .1);
-    --card: #3a3f55; --card-edge: rgb(198 208 245 / .06);
-    --shadow: 0 0 0 1px rgb(198 208 245 / .05), 0 18px 48px rgb(35 38 52 / .55);
-    --bar: #33374b; --pill: rgb(198 208 245 / .07); --pill-hover: rgb(198 208 245 / .11);
-    --fg: #c6d0f5; --dim: #b5bfe2; --faint: #949cbb; --rule: #4c5068;
-    --code-bg: #292c3c; --code-fg: #c6d0f5; --chip: #4c5068;
-    --accent: #ca9ee6; --accent-2: #e78284; --on-accent: #232634; --grain-opacity: .6;
+    /* dark: Catppuccin Macchiato tinted lavender (#b7bdf8; text #cad3f5, mauve #c6a0f6, red #ed8796) */
+    --g1: #4c506e; --g2: #5a5e80; --g3: #48567b;
+    --side-fg: #cad3f5; --side-dim: rgb(202 211 245 / .62);
+    --tab-hover: rgb(202 211 245 / .07); --tab-on: rgb(202 211 245 / .14);
+    --tile: rgb(202 211 245 / .08); --tile-edge: rgb(202 211 245 / .1);
+    --card: #2e3147; --card-edge: rgb(202 211 245 / .08);
+    --shadow: 0 0 0 1px rgb(202 211 245 / .05), 0 18px 48px rgb(24 25 38 / .55);
+    --bar: #2e3045; --pill: rgb(202 211 245 / .08); --pill-hover: rgb(202 211 245 / .12);
+    --fg: #cad3f5; --dim: #b8c0e0; --faint: #8087a2; --rule: #494d68;
+    --code-bg: #181926; --code-fg: #cad3f5; --chip: #494d68;
+    --accent: #c6a0f6; --accent-2: #ed8796; --on-accent: #181926; --grain-opacity: .6;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  /* dark: Catppuccin Frappé, a step lighter (surface #3a3f55, text #c6d0f5, mauve #ca9ee6, red #e78284) */
-  --g1: #4a4870; --g2: #56496e; --g3: #5f4863;
-  --side-fg: #c6d0f5; --side-dim: rgb(198 208 245 / .6);
-  --tab-hover: rgb(198 208 245 / .07); --tab-on: rgb(198 208 245 / .14);
-  --tile: rgb(198 208 245 / .08); --tile-edge: rgb(198 208 245 / .1);
-  --card: #3a3f55; --card-edge: rgb(198 208 245 / .06);
-  --shadow: 0 0 0 1px rgb(198 208 245 / .05), 0 18px 48px rgb(35 38 52 / .55);
-  --bar: #33374b; --pill: rgb(198 208 245 / .07); --pill-hover: rgb(198 208 245 / .11);
-  --fg: #c6d0f5; --dim: #b5bfe2; --faint: #949cbb; --rule: #4c5068;
-  --code-bg: #292c3c; --code-fg: #c6d0f5; --chip: #4c5068;
-  --accent: #ca9ee6; --accent-2: #e78284; --on-accent: #232634; --grain-opacity: .6;
+  /* dark: Catppuccin Macchiato tinted lavender (#b7bdf8; text #cad3f5, mauve #c6a0f6, red #ed8796) */
+  --g1: #4c506e; --g2: #5a5e80; --g3: #48567b;
+  --side-fg: #cad3f5; --side-dim: rgb(202 211 245 / .62);
+  --tab-hover: rgb(202 211 245 / .07); --tab-on: rgb(202 211 245 / .14);
+  --tile: rgb(202 211 245 / .08); --tile-edge: rgb(202 211 245 / .1);
+  --card: #2e3147; --card-edge: rgb(202 211 245 / .08);
+  --shadow: 0 0 0 1px rgb(202 211 245 / .05), 0 18px 48px rgb(24 25 38 / .55);
+  --bar: #2e3045; --pill: rgb(202 211 245 / .08); --pill-hover: rgb(202 211 245 / .12);
+  --fg: #cad3f5; --dim: #b8c0e0; --faint: #8087a2; --rule: #494d68;
+  --code-bg: #181926; --code-fg: #cad3f5; --chip: #494d68;
+  --accent: #c6a0f6; --accent-2: #ed8796; --on-accent: #181926; --grain-opacity: .6;
   color-scheme: dark;
 }
 
