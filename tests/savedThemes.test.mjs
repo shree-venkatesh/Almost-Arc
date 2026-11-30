@@ -313,7 +313,10 @@ describe("saved themes row", () => {
       assert.equal(dragged.getAttribute("dragging"), "true");
       move(z, centre(2) + 5);                  // past C's middle: after C
       assert.deepEqual(z.swatches().map(b => b.getAttribute("title")), ["B", "C", "A"]);
+      // it follows the pointer: grabbed 13 px in, its slot is now at 60, pointer at 78
+      assert.equal(dragged.style.translate, "5px 0px");
       list(z).dispatch("pointerup", { pointerId: 1 });
+      assert.equal(dragged.style.translate, "", "glides back into its slot");
       dragged.dispatch("click");               // the click a drag ends with
       await settle();
       assert.equal(names(z), "BCA");

@@ -261,14 +261,43 @@
   // through the list (the others shift around it); let go and the new order is saved.
   // The click a drag ends with is swallowed, so dropping doesn't also apply the theme.
   const DRAG_PX = 4;
-  let drag = null;               // { el, id, x, y, pointerId, moving }
+  const SLIDE_MS = 150;
+  let drag = null;               // { el, id, x, y, grabX, grabY, pointerId, moving }
   let swallowClick = false;
   function onDragStart(e) {
     swallowClick = false;
     if (e.button !== 0 || renaming) return;
     const sw = swatchOf(e.target);
     if (!sw) return;
-    drag = { el: sw, id: sw.getAttribute("data-id"), x: e.clientX, y: e.clientY, pointerId: e.pointerId, moving: false };
+    const r = sw.getBoundingClientRect();
+    drag = { el: sw, id: sw.getAttribute("data-id"), x: e.clientX, y: e.clientY,
+             grabX: e.clientX - r.left, grabY: e.clientY - r.top, pointerId: e.pointerId, moving: false };
+  }
+  // The dragged swatch sits under the pointer, wherever its slot in the list is now
+  // (owner, 2026-11-29: 1.3.3-beta.1 only jumped it from slot to slot)
+  function follow(e) {
+    const el = drag.el;
+    el.style.translate = "";
+    const r = el.getBoundingClientRect();
+    el.style.translate = `${e.clientX - drag.grabX - r.left}px ${e.clientY - drag.grabY - r.top}px`;
+  }
+  // The others slide to their new places instead of jumping (measure, move, play back)
+  function moveSliding(ref) {
+    const others = [...list.children].filter(o => o !== drag.el);
+    const first = new Map(others.map(o => [o, o.getBoundingClientRect()]));
+    list.insertBefore(drag.el, ref);
+    for (const o of others) {
+      const a = first.get(o);
+      o.style.transition = "none";
+      o.style.translate = "";
+      const b = o.getBoundingClientRect();
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (!dx && !dy) { o.style.transition = ""; continue; }
+      o.style.translate = `${dx}px ${dy}px`;
+      o.getBoundingClientRect();     // apply it before the transition starts
+      o.style.transition = `translate ${SLIDE_MS}ms ease`;
+      o.style.translate = "";
+    }
   }
   function onDragMove(e) {
     if (!drag || e.pointerId !== drag.pointerId) return;
@@ -276,6 +305,7 @@
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < DRAG_PX) return;
       drag.moving = true;
       drag.el.setAttribute("dragging", "true");
+      drag.el.style.transition = "none";
       try { list.setPointerCapture(e.pointerId); } catch (err) {}
     }
     e.preventDefault();
@@ -288,9 +318,11 @@
       const d = Math.hypot(e.clientX - cx, e.clientY - cy);
       if (d < bestD) { bestD = d; best = { o, after: e.clientX > cx }; }
     }
-    if (!best) return;
-    const ref = best.after ? best.o.nextSibling : best.o;
-    if (ref !== drag.el && ref !== drag.el.nextSibling) list.insertBefore(drag.el, ref);
+    if (best) {
+      const ref = best.after ? best.o.nextSibling : best.o;
+      if (ref !== drag.el && ref !== drag.el.nextSibling) moveSliding(ref);
+    }
+    follow(e);
   }
   async function onDragEnd(e, drop) {
     if (!drag || e.pointerId !== drag.pointerId) return;
@@ -301,6 +333,9 @@
     d.el.removeAttribute("dragging");
     try { list.releasePointerCapture(e.pointerId); } catch (err) {}
     if (!drop) { render(); return; }
+    // glide into its slot, then redraw
+    d.el.style.transition = `translate ${SLIDE_MS}ms ease`;
+    d.el.style.translate = "";
     const order = [...list.querySelectorAll(".arc-saved-theme")].map(b => b.getAttribute("data-id"));
     await load();                    // another window may have changed them since
     const pos = new Map(order.map((id, i) => [id, i]));
@@ -308,7 +343,7 @@
     // the dragged order; any theme this list didn't show (saved elsewhere) keeps its place at the end
     store.themes.sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 1e9) - (pos.has(b.id) ? pos.get(b.id) : 1e9));
     if (store.themes.map(t => t.id).join() !== before) save();
-    render();
+    setTimeout(render, SLIDE_MS);
   }
 
   function onListClick(e) {
