@@ -450,7 +450,7 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
           </div>
           <div>
           <video class="promo" src="/promo.mp4" poster="/promo-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Almost Arc in Zen: Picture-in-Picture, toolbar tint and Cmd+Z for tabs"></video>
-          <p class="demo-cap">Clip from: <a href="https://www.youtube.com/watch?v=pzF7S8zc1IQ">Are AI Browsers the Future with Josh Miller</a>, <a href="https://www.youtube.com/@Waveform" id="wvfrm">WVFRM Podcast</a></p>
+          <p class="demo-cap">Clip from: <a href="https://www.youtube.com/watch?v=pzF7S8zc1IQ" data-bite="/not-sunset.mp3">Are AI Browsers the Future with Josh Miller</a>, <a href="https://www.youtube.com/@Waveform" data-bite="/waveform-bros.mp3">WVFRM Podcast</a></p>
           </div>
         </div>
       </section>
@@ -870,16 +870,15 @@ code { font: 12.5px var(--mono); background: var(--chip); padding: 2px 6px; bord
   window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
   show(location.hash.slice(1));
 
-  // ---- easter egg: hover "WVFRM Podcast" for half a second ----
-  (function () {
-    var link = document.getElementById('wvfrm'), timer = null, bite = null;
-    if (!link) return;
+  // ---- easter eggs: hover a credit link for half a second to hear a soundbite ----
+  document.querySelectorAll('a[data-bite]').forEach(function (link) {
+    var timer = null, bite = null;
     link.addEventListener('mouseenter', function () {
-      bite = bite || new Audio('/waveform-bros.mp3');
+      bite = bite || new Audio(link.dataset.bite);
       timer = setTimeout(function () { bite.currentTime = 0; bite.play().catch(function () {}); }, 500);
     });
     link.addEventListener('mouseleave', function () { clearTimeout(timer); });
-  })();
+  });
 
   // ---- copy buttons ----
   function copied(btn, text) {
