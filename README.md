@@ -231,6 +231,8 @@ Almost Arc is licensed under the [Mozilla Public License 2.0](LICENSE), the same
 
 `vendor/fx-autoconfig/` is [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig) by MrOtherGuy, included unmodified under its own MPL-2.0 license.
 
+The promo video uses a clip from [Are AI Browsers the Future with Josh Miller](https://www.youtube.com/watch?v=pzF7S8zc1IQ) by [WVFRM Podcast](https://www.youtube.com/@Waveform).
+
 The website's colors (`site/`) are from [Catppuccin](https://github.com/catppuccin/catppuccin) (Latte and Macchiato, tinted lavender), MIT license, Copyright (c) 2021 Catppuccin.
 
 Almost Arc is an independent mod, not affiliated with Zen, The Browser Company or Arc.
