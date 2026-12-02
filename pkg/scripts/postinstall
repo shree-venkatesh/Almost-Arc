@@ -46,6 +46,13 @@ tmp="$(mktemp -d)"
 cleanup() { rm -rf "$tmp"; rm -rf "$PKGDIR"; }
 trap cleanup EXIT
 
+# ---- 0. already installed with Homebrew? Then Homebrew updates it ----------------
+# (the curl installer in step 4 refuses then, so stop here, before changing anything)
+for prefix in /opt/homebrew /usr/local; do
+  [ -e "$prefix/opt/almost-arc" ] \
+    && fail "Almost Arc is already installed with Homebrew. To update it, run this in Terminal: brew update && brew upgrade almost-arc && almost-arc install"
+done
+
 # ---- 1 + 2. Zen and a profile (get-zen.sh, shared with install.sh) ------------
 mkdir "$tmp/app"
 tar -xzf "$TARBALL" -C "$tmp/app" --strip-components 1 || fail "The installer is damaged. Download it again."

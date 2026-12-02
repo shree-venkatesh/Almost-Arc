@@ -129,6 +129,18 @@ jobs:
           almost-arc --version | grep -q "$VERSION"
           sed -i '' '/almost-arc.app-icon/d' "$P/$REL/prefs.js"
 
+      - name: Installed with Homebrew - the .pkg stops with a clear message, changes nothing
+        run: |
+          FAKE="$(brew --prefix)/opt/almost-arc"
+          mkdir -p "$FAKE"
+          before="$(readlink /usr/local/bin/almost-arc)"
+          status=0; sudo installer -pkg "Almost-Arc-for-Zen-$VERSION.pkg" -target / || status=$?
+          rmdir "$FAKE"
+          test "$status" -ne 0
+          grep "already installed with Homebrew" /var/log/install.log | tail -n 1
+          test "$(readlink /usr/local/bin/almost-arc)" = "$before"
+          almost-arc --version | grep -q "$VERSION"
+
       - uses: actions/upload-artifact@v4
         with:
           name: Almost-Arc-for-Zen-${{ env.VERSION }}
