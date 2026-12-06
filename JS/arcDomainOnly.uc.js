@@ -27,6 +27,9 @@
 
   if (!ENABLED || window.__arcDomainOnly) return;
   window.__arcDomainOnly = true;
+  // Almost Arc is off in Little Zen windows when almost-arc.little-zen is false
+  if (window.document?.documentElement?.hasAttribute?.("zen-little-window") &&
+      !Services.prefs.getBoolPref("almost-arc.little-zen", true)) return;
 
   function domainOnly(url) {
     if (!/^https?:\/\//.test(url)) return null;          // leave about:, file:, etc. alone

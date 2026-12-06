@@ -37,11 +37,11 @@
 
 /* Little Zen (Zen 1.25's small window) is narrow: the pill takes at most half its
    width, so there's bar on both sides to drag the window by */
-:root[zen-little-window] {
+:root[zen-little-window]:not([almost-arc-off]) {
   --arc-url-max-width: 50vw;
 }
 
-:root:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
+:root:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]):not([almost-arc-off]) {
 
   /* ---------- Toolbar = top of the content card ---------- */
   #zen-appcontent-navbar-wrapper {
@@ -230,7 +230,7 @@
 }
 /* Toolbar sidebar button icon (Zen's own Compact Mode button in the
    pop-out sidebar keeps Zen's size) */
-toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon {
+:root:not([almost-arc-off]) toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon {
   width: calc(var(--arc-toolbar-icon-size) + 2 * var(--toolbarbutton-inner-padding)) !important;
   height: calc(var(--arc-toolbar-icon-size) + 2 * var(--toolbarbutton-inner-padding)) !important;
   min-width: 0 !important;
@@ -408,7 +408,7 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
 /* ---------- Essentials tiles, Arc-style ----------
    Light frosted tiles; the selected one gets a brighter fill and a light
    outline instead of Zen's blurred-favicon background. */
-.tabbrowser-tab[zen-essential="true"] {
+:root:not([almost-arc-off]) .tabbrowser-tab[zen-essential="true"] {
   &:not([visuallyselected], [multiselected="true"]) .tab-background {
     background: var(--arc-tile-bg) !important;
     transition: background-color .12s ease;
@@ -464,11 +464,11 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
    toast container is inside a lower layer, so the toasts ended up under it: put them just
    below the toolbar, over the page's top right corner (owner, 2026-11-29). On an easel the
    toolbar is collapsed, so they keep Zen's spot. */
-:root:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]):not([almost-arc-easel]) #zen-toast-container {
+:root:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]):not([almost-arc-off]):not([almost-arc-easel]) #zen-toast-container {
   top: calc(var(--zen-element-separation) + var(--arc-bar-height) + var(--zen-toast-spacing)) !important;
 }
 
-:root[almost-arc-easel]:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
+:root[almost-arc-easel]:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]):not([almost-arc-off]) {
   #zen-appcontent-navbar-wrapper {
     height: 0 !important;
     min-height: 0 !important;
@@ -500,7 +500,7 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
 /* The toolbar turns into background: no page color (the theme shows, like around the
    card), its buttons faded like the page behind, and not above the card, which starts
    level with the top of the toolbar as in Arc (owner, 2026-11-29) */
-:root[arc-glance]:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) #zen-appcontent-navbar-wrapper {
+:root[arc-glance]:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]):not([almost-arc-off]) #zen-appcontent-navbar-wrapper {
   z-index: auto !important;
   background: transparent !important;
   border-bottom-color: transparent !important;
@@ -511,7 +511,7 @@ toolbarbutton[command="cmd_toggleCompactModeIgnoreHover"] > .toolbarbutton-icon 
     opacity: .3;
   }
 }
-#zen-appcontent-navbar-wrapper > * {
+:root:not([almost-arc-off]) #zen-appcontent-navbar-wrapper > * {
   transition: opacity .25s ease;
 }
 #tabbrowser-tabpanels .zen-glance-overlay .browserContainer[has-finished-animation="true"]:has(> .arc-glance-bar) {

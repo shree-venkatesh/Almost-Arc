@@ -43,6 +43,10 @@ macOS (Apple Silicon); Linux is best-effort, Windows is unsupported.
 | `.github/workflows/pages.yml` | Deploys `site/` to GitHub Pages on pushes to `main` that touch it |
 | `.github/workflows/update-homebrew.yml` | On every Release / pre-release, attaches `almost-arc-X.Y.Z.tar.gz` (counted downloads; on a promotion it reads the SHA-256 GitHub records instead of downloading the file, so the count stays clean); on full Releases, points the formula in `shree-venkatesh/homebrew-tap` at it |
 
+## Little Zen (Zen 1.25+)
+
+Zen's small window (`:root[zen-little-window]`, set from the window's open options before our scripts run; source: Zen 1.25.1b `src/zen/little-window/`). There the URL pill takes at most half the window's width (`--arc-url-max-width: 50vw`), leaving bar to drag the window by (owner, 2026-12-05). Pref `almost-arc.little-zen` (default on): off, every browser.xhtml script returns at its start in a Little Zen window, arcNotices still sets `[almost-arc-js]` and sets `[almost-arc-off]`, and chrome.css's scopes and unscoped toolbar rules carry `:not([almost-arc-off])`. Read when the window opens, so it applies to Little Zen windows opened after the change.
+
 ## Install / test loop
 
 - Zen must be **closed** before `./install.sh`. On macOS with a terminal to ask in (`/dev/tty`), it asks "Quit Zen and continue? [Y/n]", quits Zen the normal way (AppleScript, never force), and on exit (an `EXIT` trap, even after an error) clears the startup cache and opens Zen again. Without a terminal (.pkg, CI, piped) or on Linux it refuses as before; `ALMOST_ARC_FROM_ZEN=1` skips the check. CI (`pkg.yml`, job `terminal`) checks n / no terminal / y through `script`. Restart Zen to pick up changes.

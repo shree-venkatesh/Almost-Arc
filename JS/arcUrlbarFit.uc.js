@@ -12,6 +12,9 @@
 (function () {
   if (window.__arcUrlPill) return;
   window.__arcUrlPill = true;
+  // Almost Arc is off in Little Zen windows when almost-arc.little-zen is false
+  if (window.document?.documentElement?.hasAttribute?.("zen-little-window") &&
+      !Services.prefs.getBoolPref("almost-arc.little-zen", true)) return;
 
   const XHTML = "http://www.w3.org/1999/xhtml";
   let pill, hostEl, pathEl;

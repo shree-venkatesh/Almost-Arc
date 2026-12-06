@@ -15,6 +15,15 @@
   // 1. The scripts loaded. chrome.css hides its "scripts aren't running" notice.
   document.documentElement.setAttribute("almost-arc-js", "true");
 
+  // Little Zen with almost-arc.little-zen off: chrome.css steps aside ([almost-arc-off]),
+  // the other scripts skip this window, and no release notice here
+  try { Services.prefs.getDefaultBranch("").setBoolPref("almost-arc.little-zen", true); } catch (e) {}
+  if (document.documentElement.hasAttribute?.("zen-little-window") &&
+      !Services.prefs.getBoolPref("almost-arc.little-zen", true)) {
+    document.documentElement.setAttribute("almost-arc-off", "true");
+    return;
+  }
+
   // 2. New-release notice.
   const P = "almost-arc.update-notice";
   try { Services.prefs.getDefaultBranch("").setBoolPref(P, true); } catch (e) {}

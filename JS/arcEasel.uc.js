@@ -25,6 +25,9 @@
 (function () {
   if (window.__arcEasel) return;
   window.__arcEasel = true;
+  // Almost Arc is off in Little Zen windows when almost-arc.little-zen is false
+  if (window.document?.documentElement?.hasAttribute?.("zen-little-window") &&
+      !Services.prefs.getBoolPref("almost-arc.little-zen", true)) return;
 
   const PREF = "almost-arc.easel";
   try { Services.prefs.getDefaultBranch("").setBoolPref(PREF, true); } catch (e) {}

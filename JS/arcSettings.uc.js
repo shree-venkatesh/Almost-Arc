@@ -154,6 +154,12 @@
       "label": "Easels: \"New Easel\" in the sidebar's + menu, the File menu and the tab menu opens a tab you can draw in (restart Zen)",
       "type": "checkbox",
       "defaultValue": true
+    },
+    {
+      "property": "almost-arc.little-zen",
+      "label": "Almost Arc in Little Zen windows (turn off to keep Zen's own look there)",
+      "type": "checkbox",
+      "defaultValue": true
     }
   ];
 
