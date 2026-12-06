@@ -35,6 +35,12 @@
   --arc-toolbar-icon-size: 18px;
 }
 
+/* Little Zen (Zen 1.25's small window) is narrow: the pill takes at most half its
+   width, so there's bar on both sides to drag the window by */
+:root[zen-little-window] {
+  --arc-url-max-width: 50vw;
+}
+
 :root:not([zen-single-toolbar="true"]):not([inDOMFullscreen="true"]):not([popup-window]) {
 
   /* ---------- Toolbar = top of the content card ---------- */
