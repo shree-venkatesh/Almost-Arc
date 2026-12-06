@@ -13,7 +13,7 @@
   window.__arcToolbarTint = true;
   // Almost Arc is off in Little Zen windows when almost-arc.little-zen is false
   if (window.document?.documentElement?.hasAttribute?.("zen-little-window") &&
-      !Services.prefs.getBoolPref("almost-arc.little-zen", true)) return;
+      !Services.prefs.getBoolPref("almost-arc.little-zen", false)) return;
 
   const SCALE = 0.06;          // snapshot scale (tiny = cheap)
   const SETTLE_MS = [150, 1000, 2500];   // samples after load; the last one sticks

@@ -141,7 +141,7 @@ Removing puts everything back, including Zen's own icon.
 | `almost-arc.pip-when-covered` | on | Auto PiP when Zen is minimized, or when macOS reports it completely hidden for a moment (macOS; not a reliable trigger for a window maximized over Zen; replaces Firefox's own, which flashed a PiP open and shut) |
 | `almost-arc.pip-layout` | on | Arc's PiP controls (Back to Tab, Minimize, Close, 15 s skips) |
 | `almost-arc.pip-flick` | on | A two-finger trackpad swipe, or letting go mid-drag, flings a PiP window to a corner; a window dropped partly off screen slides back (mouse wheels don't move it) |
-| `almost-arc.little-zen` | on | Almost Arc in Little Zen windows (Zen 1.25+); off keeps Zen's own look there. Applies to Little Zen windows opened after the change |
+| `almost-arc.little-zen` | off | Almost Arc in Little Zen windows too (Zen 1.25+); off keeps Zen's own look there. Applies to Little Zen windows opened after the change |
 | `almost-arc.domain-only` | off | Show only the domain in the URL pill |
 | `almost-arc.update-notice` | on | Notice when a new release is out (checks GitHub once a day) |
 | `almost-arc.hide-scripts-notice` | off | Hide the "scripts aren't running" notice |

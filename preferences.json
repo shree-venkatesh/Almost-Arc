@@ -133,8 +133,8 @@
   },
   {
     "property": "almost-arc.little-zen",
-    "label": "Almost Arc in Little Zen windows (turn off to keep Zen's own look there)",
+    "label": "Almost Arc in Little Zen windows (off: Zen's own look there)",
     "type": "checkbox",
-    "defaultValue": true
+    "defaultValue": false
   }
 ]

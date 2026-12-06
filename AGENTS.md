@@ -45,7 +45,7 @@ macOS (Apple Silicon); Linux is best-effort, Windows is unsupported.
 
 ## Little Zen (Zen 1.25+)
 
-Zen's small window (`:root[zen-little-window]`, set from the window's open options before our scripts run; source: Zen 1.25.1b `src/zen/little-window/`). There the URL pill takes at most half the window's width (`--arc-url-max-width: 50vw`), leaving bar to drag the window by (owner, 2026-12-05). Pref `almost-arc.little-zen` (default on): off, every browser.xhtml script returns at its start in a Little Zen window, arcNotices still sets `[almost-arc-js]` and sets `[almost-arc-off]`, and chrome.css's scopes and unscoped toolbar rules carry `:not([almost-arc-off])`. Read when the window opens, so it applies to Little Zen windows opened after the change.
+Zen's small window (`:root[zen-little-window]`, set from the window's open options before our scripts run; source: Zen 1.25.1b `src/zen/little-window/`). There the URL pill takes at most half the window's width (`--arc-url-max-width: 50vw`), leaving bar to drag the window by (owner, 2026-12-05). Pref `almost-arc.little-zen` (default off, owner 2026-12-05): off, every browser.xhtml script returns at its start in a Little Zen window, arcNotices still sets `[almost-arc-js]` and sets `[almost-arc-off]`, and chrome.css's scopes and unscoped toolbar rules carry `:not([almost-arc-off])`. Read when the window opens, so it applies to Little Zen windows opened after the change.
 
 ## Install / test loop
 

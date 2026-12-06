@@ -17,9 +17,9 @@
 
   // Little Zen with almost-arc.little-zen off: chrome.css steps aside ([almost-arc-off]),
   // the other scripts skip this window, and no release notice here
-  try { Services.prefs.getDefaultBranch("").setBoolPref("almost-arc.little-zen", true); } catch (e) {}
+  try { Services.prefs.getDefaultBranch("").setBoolPref("almost-arc.little-zen", false); } catch (e) {}
   if (document.documentElement.hasAttribute?.("zen-little-window") &&
-      !Services.prefs.getBoolPref("almost-arc.little-zen", true)) {
+      !Services.prefs.getBoolPref("almost-arc.little-zen", false)) {
     document.documentElement.setAttribute("almost-arc-off", "true");
     return;
   }
