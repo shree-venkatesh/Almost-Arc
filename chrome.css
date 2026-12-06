@@ -514,6 +514,12 @@
 :root:not([almost-arc-off]) #zen-appcontent-navbar-wrapper > * {
   transition: opacity .25s ease;
 }
+/* The toolbar's own URL pill sits right where the peek's address is, and showed through
+   it, two addresses on top of each other (owner's screenshot, 2026-12-05): hide it
+   while a peek is open */
+:root[arc-glance]:not([almost-arc-off]) #arc-url-group {
+  visibility: hidden;
+}
 #tabbrowser-tabpanels .zen-glance-overlay .browserContainer[has-finished-animation="true"]:has(> .arc-glance-bar) {
   margin: calc(-1 * var(--arc-bar-height)) auto 0 !important;
   height: calc(100% + var(--arc-bar-height)) !important;
