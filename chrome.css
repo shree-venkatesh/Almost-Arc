@@ -517,8 +517,9 @@
 /* The toolbar's own URL pill sits right where the peek's address is, and showed through
    it, two addresses on top of each other (owner's screenshot, 2026-12-05): hide it
    while a peek is open */
-:root[arc-glance]:not([almost-arc-off]) #arc-url-group {
-  visibility: hidden;
+:root[arc-glance]:not([almost-arc-off]) #arc-url-group,
+:root[arc-glance]:not([almost-arc-off]) #nav-bar #arc-url-group > #zen-copy-url-button[arc-moved] {
+  visibility: hidden !important;   /* the copy button is forced visible above */
 }
 #tabbrowser-tabpanels .zen-glance-overlay .browserContainer[has-finished-animation="true"]:has(> .arc-glance-bar) {
   margin: calc(-1 * var(--arc-bar-height)) auto 0 !important;
